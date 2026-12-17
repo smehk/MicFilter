@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="114" viewBox="0 0 960 114" role="img" aria-labelledby="flow">
-<title id="flow">Ton micro envoie le son à MicFilter, puis au micro virtuel que tu sélectionnes dans ton application vocale.</title>
+<title id="flow">Sélectionnez votre micro dans MicFilter, puis le micro virtuel dans votre application vocale.</title>
 <rect width="960" height="114" rx="14" fill="#1d1e20"/>
 <g fill="none" stroke-width="3" stroke="#faf6eb" stroke-linecap="round" stroke-linejoin="round">
 <rect x="143" y="16" width="18" height="29" rx="9"/>
@@ -9,7 +9,7 @@
 <path stroke="#adaba5" stroke-width="2" d="M253 40h122m-8-8 8 8-8 8M585 40h122m-8-8 8 8-8 8"/>
 </g>
 <g font-family="Segoe UI, DejaVu Sans, sans-serif" font-size="21" fill="#faf6eb" text-anchor="middle">
-<text x="152" y="94">Ton micro</text>
+<text x="152" y="94">Votre micro</text>
 <text x="480" y="94">MicFilter</text>
 <text x="808" y="94">Discord, OBS, jeux…</text>
 </g></svg>

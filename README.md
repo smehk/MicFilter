@@ -1,116 +1,94 @@
-<p align="center"><img src="docs/readme/micfilter.svg" width="960" alt="MicFilter · Réduction du bruit du micro pour Windows"></p>
+<p align="center"><img src="docs/readme/micfilter-en.svg" width="960" alt="MicFilter · Microphone noise reduction for Windows"></p>
 
-<p align="center"><strong>Garde ta voix, atténue le clavier et les bruits de fond.</strong><br>
-<sub>Windows x64 · 7 langues · Traitement local sur le processeur · Sans compte</sub></p>
+<p align="center"><b>English</b> · <a href="README.fr.md" lang="fr">Français</a></p>
 
-<p align="center"><a href="https://github.com/smehk/MicFilter/releases/download/v1.6.0/MicFilter-Setup.exe"><strong>Télécharger MicFilter pour Windows x64</strong></a><br><sub>Version de test 1.6.0 · Pilote USB inclus · Première installation sur PC vierge à valider</sub></p>
+<p align="center"><strong>Keep keyboard clicks and fan noise out of calls, games and streams.</strong><br>
+MicFilter runs locally on your CPU. No account or dedicated GPU required.</p>
 
-<p align="center"><img src="docs/readme/signal.svg" width="960" alt="Ton micro → MicFilter → Discord, OBS, jeux et applications vocales"></p>
+<p align="center"><a href="https://github.com/smehk/MicFilter/releases/download/v1.6.0/MicFilter-Setup.exe"><img src="docs/readme/setup-en.svg" width="306" alt="Download for Windows x64"></a><br>
+<sub><a href="https://github.com/smehk/MicFilter/releases/tag/v1.6.0">v1.6.0 prerelease</a> · Windows x64 · 76.8 MB · 7 languages · USB driver included</sub></p>
 
-<table>
+<p align="center"><img src="docs/readme/signal-en.svg" width="960" alt="Your microphone → MicFilter → Discord, OBS or a game"></p>
+
+<table align="center">
 <tr>
-<td width="50%" align="center"><img src="docs/readme/orbit.png" width="410" alt="Écran principal avec micro USB, réduction à 100 % et bouton Son brut"><br><strong>Choisis ton micro</strong><br><sub>Règle le filtre à la molette, de 0 à 100 %.</sub></td>
-<td width="50%" align="center"><img src="docs/apercus/settings-fr.png" width="410" alt="Paramètres avec les boutons Parler 5 s, Avant et Après"><br><strong>Écoute la différence</strong><br><sub>Parle cinq secondes, puis compare Avant et Après.</sub></td>
+<td width="50%" align="center"><img src="docs/readme/orbit-en.png" width="410" alt="USB microphone with noise reduction at 100%"><br><strong>Choose your microphone</strong><br><sub>Scroll over the dial to adjust noise reduction.</sub></td>
+<td width="50%" align="center"><img src="docs/readme/settings-en.png" width="410" alt="Settings with Speak for 5 s, Before and After controls"><br><strong>Hear the difference</strong><br><sub>Compare the same five seconds with and without the filter.</sub></td>
 </tr>
 </table>
 
-<p align="center">Dans ton application vocale, choisis <strong>MicFilter (MicFilter)</strong> comme entrée.</p>
+<p align="center">In Discord, OBS or your game, select <strong>MicFilter (MicFilter)</strong> as the input device.</p>
 
-<p align="center"><img src="docs/readme/installation.png" width="620" alt="Accueil de l’installeur avec la mascotte, le petit micro et le bouton Installer"></p>
+## Install MicFilter
 
-## Avant de commencer
+**Windows 10 (1903 or later) and Windows 11, x64 only.** The offline installer includes MicFilter, .NET 10, the audio engine and the usbip-win2 0.9.8.1 driver.
 
-**Un seul fichier à télécharger** pour Windows 10 x64 (1903 ou ultérieur) et Windows 11 x64. MicFilter-Setup.exe contient l’application, .NET 10, le moteur audio et les deux composants du pilote usbip-win2 0.9.8.1. L’installation peut se faire hors ligne. Aucun logiciel audio tiers ou GPU dédié n’est requis.
+> [!IMPORTANT]
+> Upgrades have been tested with the driver already installed. A first install on a clean PC is still unverified. The installer and its elevation helper are unsigned. The Microsoft-signed driver may affect USB 3 hubs and stays installed after you uninstall MicFilter. [Driver details (FR)](docs/Controle-USB.md)
 
-**Version expérimentale.** Le programme d’installation et son assistant d’élévation ne sont pas signés. Le pilote est signé par Microsoft. S’il manque, Windows demandera une autorisation administrateur. Ce pilote système peut affecter les concentrateurs USB 3 et reste présent après la désinstallation de MicFilter. Un redémarrage peut être nécessaire. Le nouveau parcours sur PC vierge n’a pas encore été validé. [Détails et limites](docs/Controle-USB.md)
+1. Run **MicFilter-Setup.exe** and choose a language. Windows will ask for administrator approval if the driver is missing. You may need to restart.
+2. Open MicFilter and pick your physical microphone. Try **100%** first. If words lose their first syllable, try **80%**.
+3. Open **Settings → Test my voice**. Say a few words, pause and type. Use headphones to compare **Before** and **After**.
+4. Check your voice app’s input before joining a call. Windows may automatically switch your default microphone to MicFilter.
 
-1. Si MicFilter tourne déjà, quitte-le depuis la zone de notification avant une mise à jour. Lance **MicFilter-Setup.exe** et choisis ta langue. **Orbit** est la seule apparence disponible pour l’instant.
-2. Sur une installation existante, **Modifier l’apparence** ouvre la sélection du thème sans réinstaller l’application. **Réparer** réinstalle les fichiers de la même version. **Mise à jour** apparaît si la version installée diffère.
-3. Sélectionne ton micro physique et commence à **100 %**. Si ta voix perd en naturel ou que le début des mots disparaît, essaie **80 %**.
-4. Dans **Paramètres → Tester ma voix**, parle doucement puis normalement. Fais une pause et tape quelques mots au clavier. Écoute le même passage au casque avec **Avant** puis **Après**. [Guide de l’essai](docs/Essai.md)
-
-Windows peut sélectionner automatiquement MicFilter comme entrée par défaut à son lancement. Si tu es en appel, vérifie l’entrée choisie avant de continuer.
-
-## Bon à savoir
+## Good to know
 
 <details>
-<summary><strong>Le cadran et la barre de son</strong></summary>
+<summary><strong>What does the dial show?</strong></summary>
 
-Le pourcentage indique la réduction choisie. Clique, fais glisser ou tourne la molette pour passer d’un niveau à l’autre par pas de 20 %. L’arc intérieur suit le niveau de sortie du micro virtuel. Un bruit entièrement supprimé ne le fait pas bouger. Discord peut appliquer son propre seuil de détection.
+The percentage sets noise reduction in 20% steps. The inner arc shows the sound reaching the virtual microphone. A fully filtered click won’t move it. Discord may apply its own voice activity threshold.
 
-**Son brut** désactive la réduction et laisse le micro ouvert. Clique de nouveau pour retrouver ton réglage.
+**Raw audio** turns off filtering. Your microphone stays live. Click again to restore your previous setting.
 
 </details>
 
 <details>
-<summary><strong>Réduire, masquer ou quitter</strong></summary>
+<summary><strong>Where does my voice test go?</strong></summary>
 
-<p align="center"><img src="docs/apercus/tray.png" width="268" alt="Menu de notification avec Afficher MicFilter, Démarrer avec Windows et Quitter"></p>
+Your microphone stays live during the test. People in a call can still hear you. Playback uses the default Windows multimedia output.
 
-La fenêtre reste au-dessus des fenêtres ordinaires et se pilote à la souris. **−** la réduit dans la barre des tâches. **×** la masque dans la zone de notification. Dans les deux cas, ton micro reste actif. **Quitter** arrête le traitement et déconnecte le micro virtuel.
-
-Le démarrage avec Windows est activé par défaut à la première installation. Tu peux le désactiver dans les paramètres ou depuis le menu de notification.
+MicFilter processes audio locally with no telemetry. Both clips stay in memory and are cleared when you leave Settings, start a new test or reach one minute after recording. [Voice test guide (FR)](docs/Essai.md)
 
 </details>
 
 <details>
-<summary><strong>Qui peut entendre mon essai vocal ?</strong></summary>
+<summary><strong>How do I keep MicFilter running in the background?</strong></summary>
 
-Pendant un appel, ton micro continue de transmettre. La lecture utilise la sortie multimédia de Windows. Si tu utilises VoiceMeeter Input, vérifie que le son rejoué va seulement dans ton casque.
+**−** minimizes to the taskbar. **×** hides the window in the system tray. **Quit** disconnects the virtual microphone. **Start with Windows** is on by default. You can turn it off in Settings.
 
-MicFilter traite ta voix sur ton PC, sans télémétrie. Le test conserve les deux pistes uniquement en mémoire. Elles sont effacées dès que tu quittes les paramètres, quand tu refais une prise ou au bout d’une minute.
+Automatic selection follows the Windows communications microphone or finds another available input. If you picked a specific microphone, MicFilter waits for it to reconnect.
 
 </details>
 
 <details>
-<summary><strong>Changement de micro et préférences</strong></summary>
+<summary><strong>How do I update or repair MicFilter?</strong></summary>
 
-En mode automatique, MicFilter suit le micro de communication de Windows ou cherche une autre entrée admissible. Si tu choisis un micro précis puis le débranches, MicFilter attend son retour.
-
-Les paramètres proposent le français, l’anglais, l’espagnol, l’allemand, l’italien, le portugais et le turc. Pour désinstaller MicFilter, passe par **Applications installées** dans Windows. Tes préférences restent disponibles pour une réinstallation. Le contrôleur USB se gère séparément.
+Quit MicFilter from the system tray and run the installer again. **Repair** reinstalls the same version. **Update** appears when the versions differ. Your preferences are preserved.
 
 </details>
 
-## Sous le capot
+## Contributing
 
-La capture WASAPI alimente RNNoise via le module de Werman. Le micro virtuel fournit un flux mono PCM 16 bits à 48 kHz. À 0 %, aucun bloc ne passe par le VST. Le chemin brut garde les 1 440 échantillons de retard du filtre pour aligner les deux signaux. Ces **30 ms** précèdent le transport et les délais des applications vocales. [Détail de la chaîne audio](docs/Audio.md)
+MicFilter captures audio through WASAPI and runs RNNoise through Werman’s plugin. The virtual microphone outputs 48 kHz mono, 16-bit PCM. At 0%, audio bypasses the VST and retains a 1,440-sample delay to stay aligned with the filtered signal. Those 30 ms exclude transport and voice app latency.
 
-Les préférences historiques restent dans `%LocalAppData%\Hushfin` et la langue et le thème sous `HKCU\Software\MicFilter`. L’identifiant d’installation `RNNoise4` est conservé pour les mises à jour.
+### Build and test on Windows x64
 
-### Compilation depuis le dépôt
-
-Sur Windows x64, utiliser PowerShell 7 et le SDK .NET 10. Le script détecte aussi un SDK décompressé dans `builds/sdk`. La première restauration utilise NuGet sauf si les paquets sont déjà disponibles dans `builds` et que l’option `-Offline` est fournie.
+Use PowerShell 7 and the .NET 10 SDK. The first build restores dependencies from NuGet.
 
 ```powershell
 pwsh -File Build.ps1
-```
-
-L’exécutable est `builds/publish/MicFilter.exe`. Conserver ses fichiers voisins. Pour produire l’installeur, utiliser Inno Setup 7, le compilateur .NET Framework x64 de Windows et Python 3. La première compilation du paquet extrait les six fichiers depuis la distribution officielle vérifiée, sans exécuter son installeur. Les compilations suivantes réutilisent la copie vérifiée.
-
-```powershell
-pwsh -File Build.ps1 -Package -Compiler "chemin\ISCC.exe"
-```
-
-Pour reconstruire depuis une installation, extraire `Sources/AppSource.zip` dans un dossier vide. À sa racine, ouvrir `dependencies`. Y copier les fichiers texte et `PluginSource.zip` fournis dans `Sources`, puis `rnnoise_mono.dll` depuis le dossier installé. Exécuter les commandes ci-dessus. Les sources du module Werman 1.22 et son processus de compilation se trouvent dans `PluginSource.zip`.
-
-L’animation de l’installeur utilise une planche de 32 images et une pupille dessinée en temps réel. Les fichiers BMP sont fournis. Leur régénération facultative utilise Node.js, Playwright Core et Edge via `node tools/RenderHero.cjs`. Les variantes de couleurs et les téléchargements dans la maquette HTML servent uniquement à la démonstration.
-
-### Contrôles et limites
-
-Depuis le dépôt complet, après compilation, exécuter les contrôles Windows et le banc audio hors ligne avec le même SDK.
-
-```powershell
-if (Test-Path builds/sdk/dotnet.exe) { $env:PATH = "$PWD\builds\sdk;$env:PATH" }
 pwsh -File tests/Windows.ps1 -Exe builds/publish/MicFilter.exe
 dotnet run --project tests/Dsp -c Release
 ```
 
-Les [mesures audio](docs/Audio.md) et les [rapports de validation historiques](docs/Validation.md) indiquent les versions et les conditions des essais. Un résultat obtenu sur un prototype ne valide pas la version actuelle. Le moteur direct utilise uniquement la boucle locale et accepte la connexion du système Windows sur un identifiant aléatoire. Les fichiers du pilote sont intégrés uniquement à l’installeur Windows. Les outils de test restent dans le dépôt.
+Keep the files in `builds/publish` together. Packaging also requires Python 3, the x64 .NET Framework compiler and Inno Setup 7 with `ISCC.exe` on your PATH. The first package build downloads and verifies the driver.
 
-### Travaux à poursuivre
+```powershell
+pwsh -File Build.ps1 -Package -Compiler (Get-Command ISCC.exe).Source
+```
 
-- Valider l’installation et le retrait du contrôleur sur des PC Windows 10 et 11 sans configuration audio préalable.
-- Vérifier la sélection du micro par défaut, les reprises après veille et les reconnexions USB.
-- Mesurer la latence de bout en bout et la stabilité sur plusieurs heures en appel, en jeu et dans OBS.
+**Testing priorities** include clean installs on Windows 10 and 11, USB reconnection after sleep and end-to-end latency during long calls. [Report an issue](https://github.com/smehk/MicFilter/issues) with your Windows version, microphone model and steps to reproduce.
 
-Projet libre de [@smehk](https://github.com/smehk) sous [GPL v3](LICENSE), indépendant de Xiph.Org, Werman et VB-Audio. Voir les [licences des dépendances](docs/Licences.md) et l’[historique](CHANGELOG.md).
+Documentation in French · [Audio pipeline](docs/Audio.md) · [Test reports](docs/Validation.md) · [Changelog](CHANGELOG.md) · [Third-party licenses](docs/Licences.md)
+
+[MicFilter](https://github.com/smehk/MicFilter) · [@smehk](https://github.com/smehk) · [GPL v3](LICENSE)

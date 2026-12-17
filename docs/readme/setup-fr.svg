@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="376" height="68" viewBox="0 0 376 68">
+<title>Télécharger pour Windows</title>
+<rect width="376" height="68" rx="12" fill="#a76a14"/>
+<rect width="376" height="63" rx="12" fill="#ffb837"/>
+<g fill="#1d1e20">
+<path transform="translate(22 16)" d="M12 0h8v13h8v4h-4v4h-4v4h-8v-4H8v-4H4v-4h8zM0 24h4v5h24v-5h4v9H0z"/>
+<text x="209" y="39" text-anchor="middle" font-family="Segoe UI,DejaVu Sans,sans-serif" font-size="20" font-weight="700">Télécharger pour Windows</text>
+</g>
+</svg>

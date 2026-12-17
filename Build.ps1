@@ -32,6 +32,8 @@ function New-SourceBundle {
     $files=@('src/MicFilter.csproj','src/packages.lock.json','installer/Setup.iss','installer/hero.bmp','installer/logo.bmp','tools/MakeIcon.ps1',
         'tools/RenderHero.cjs','tools/PrepareController.ps1','installer/Controller.cs','dependencies/USBip.txt','docs/installation/MicFilter-v2.html',
         'docs/readme/micfilter.svg','docs/readme/orbit.png','docs/readme/installation.png','docs/readme/signal.svg',
+        'README.fr.md','docs/readme/micfilter-en.svg','docs/readme/orbit-en.png','docs/readme/settings-en.png',
+        'docs/readme/signal-en.svg','docs/readme/setup-en.svg','docs/readme/setup-fr.svg',
         'docs/apercus/settings-fr.png','docs/apercus/tray.png',
         'assets/MicFilter.ico','Build.ps1','LICENSE','README.md','docs/Licences.md','docs/Essai.md','docs/Audio.md','docs/Validation.md','CHANGELOG.md','docs/Pilotes.md','docs/Pilotes-2026-12-17.md','docs/Recherche-autonome.md','docs/Controle-USB.md')
     $files+=@(Get-ChildItem -LiteralPath src -File -Filter '*.cs' -Force | Sort-Object Name | ForEach-Object {"src/$($_.Name)"})
