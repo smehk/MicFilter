@@ -1,0 +1,10 @@
+*.cs text eol=lf
+*.csproj text eol=lf
+*.ps1 text eol=lf
+*.go text eol=lf
+*.iss text eol=lf
+*.md text eol=lf
+dependencies/* -text
+*.ico binary
+*.dll binary
+*.zip binary

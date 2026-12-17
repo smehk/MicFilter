@@ -1,0 +1,18 @@
+0
+Délai brut (échantillons) 1440
+RMS 0,014446624760766663
+20
+RMS 0,011557300019918644
+40
+RMS 0,00866797520239562
+60
+RMS 0,005778650421443915
+80
+RMS 0,0028893256408731327
+100
+RMS 0
+Tray actions OK (simulated startup setting)
+Slider clicks, drag, settle and persistence OK
+20 picker cycles OK
+400 cycles passed, 0 minimize events, {X=1076,Y=570,Width=408,Height=252}
+Saved position and missing screen OK

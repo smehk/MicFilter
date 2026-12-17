@@ -1,0 +1,6 @@
+archive/
+builds/
+releases/
+**/obj/
+**/bin/
+*.user
