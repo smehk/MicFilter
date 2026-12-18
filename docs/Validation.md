@@ -1,3 +1,9 @@
+# Validation 1.7.1
+
+- Rendu WinForms hors ligne avec `MicFilter.exe --preview-motion` dans un dossier temporaire vide. Les trois séquences de 180 images utilisent les niveaux 20 → 80 → 40 → 100 → 0 → 60. Elles permettent de vérifier le déplacement et le retour au repos du liquide, du repère et du nœud. Aucun accès au microphone.
+- Sur un passage du banc, durée moyenne de dessin de la fenêtre après la première image de 8,61 ms pour Séraphine Satin, 4,23 ms pour Vesper Rosé et 4,39 ms pour Vesper Lame. Ces chiffres concernent le rendu de captures à 96 ppp et ne mesurent pas la charge audio ni le nombre d’images réellement affichées par Windows.
+- Tests Windows avec entrées simulées réussis pour les quatre thèmes, les six positions, la mise en pause dans les paramètres, le masquage et la reprise. Les effets décoratifs respectent la préférence de mouvement réduit de Windows.
+
 # Validation 1.7.0
 
 - Windows x64, signaux simulés et interface native. Les six clics de chaque nouveau thème produisent les valeurs attendues. Les 18 rendus sont distincts. La sélection des quatre apparences depuis les paramètres et le retour à Orbit ont réussi. Les contrôles incluent les sept langues, 20 cycles du sélecteur, 300 masquages, la réduction dans la barre des tâches et la restauration des paramètres après réduction.

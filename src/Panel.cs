@@ -50,7 +50,16 @@ partial class Host
         Rectangle select = new(206, 114, 180, 42), close = new(348, 15, 36, 34);
         int hover;
         bool preferences, followPointer;
-        float gazeX, gazeY;
+        float gazeX, gazeY, blink;
+        void SceneTick(Slider slider)
+        {
+            double now = System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency;
+            bool active = skin != 0 && !preferences && followPointer && PanelVisible;
+            slider.AnimateScene(active ? now : -1);
+            double phase=now%11.5;
+            float next=active ? (float)Math.Max(0,1-Math.Min(Math.Abs(phase-3.8),Math.Abs(phase-9.8))/.105) : 0;
+            if (next != blink) { blink = next; Invalidate(R(22,22,95,38)); }
+        }
         readonly VoiceTest voice = new(previewing);
         readonly Popup languages = new();
         readonly System.Windows.Forms.Timer feedback = new() { Interval=33 };
@@ -60,6 +69,7 @@ partial class Host
             bool run=PanelVisible && !previewing;
             LevelMeter.Enable(run && !preferences);
             ((Slider)Controls[0]).ResetMeter();
+            SceneTick((Slider)Controls[0]);
             feedback.Enabled=run && (!preferences || followPointer);
         }
         static (float X,float Y) Direction(Point p)
@@ -89,7 +99,7 @@ partial class Host
             BackColor = wide ? art.Background : Graphite;
             Controls[0].BackColor = BackColor;
             voice.Bounds = R(24,244+slide,360,102);
-            Controls[0].Bounds = wide ? R(0,60+slide,510,238) : R(14,74+slide,180,168);
+            Controls[0].Bounds = wide ? R(0,60,510,238) : R(14,74+slide,180,168);
             Invalidate(true);
         }
         protected override void OnDpiChanged(DpiChangedEventArgs e)
@@ -125,6 +135,7 @@ partial class Host
             {
                 if (!PanelVisible) return;
                 if (!preferences) slider.ReadMeter();
+                if (skin != 0 && !preferences && followPointer) SceneTick(slider);
                 if (followPointer) Gaze(PointToClient(Cursor.Position));
             };
             Disposed += (_,_) => { feedback.Dispose(); LevelMeter.Enable(false); };

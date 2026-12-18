@@ -42,6 +42,34 @@ partial class Host
                 }
             }
         }
+        // Deterministic full-window animation samples, no device or preferences.
+        public void RenderMotion()
+        {
+            _ = Handle;
+            mic = "Microphone (USB)";
+            status = "Actif";
+            Translate("fr");
+            var slider = (Slider)Controls[0];
+            int[] levels = {20,80,40,100,0,60};
+            using var log = new StreamWriter("timing.txt");
+            for(int i=1;i<=3;i++)
+            {
+                FitPreview(i);
+                using var bmp = new Bitmap(Width,Height);
+                double elapsed=0;
+                for(int n=0;n<180;n++)
+                {
+                    int segment = n/36;
+                    slider.SampleMotion(levels[segment],levels[segment+1],(n%36)*1000d/30, n/30d);
+                    var tick = System.Diagnostics.Stopwatch.GetTimestamp();
+                    DrawPreview(bmp);
+                    if(n>0) elapsed+=System.Diagnostics.Stopwatch.GetElapsedTime(tick).TotalMilliseconds;
+                    bmp.Save($"motion-{i}-{n:D3}.png");
+                }
+                log.WriteLine($"{ThemeIds[i]} mean render {elapsed/179:F2} ms");
+            }
+        }
+
         public void BenchUi(bool regenerate)
         {
             using var log = new StreamWriter("bench-ui.txt");
@@ -148,6 +176,25 @@ partial class Host
                 Pick();
                 WaitForEnd("Picker", () => list.IsAnimating);
                 list.Close();
+                for(int index=1;index<=3;index++)
+                {
+                    ApplySkin(index);
+                    SyncFeedback();
+                    if (MotionAllowed && !dial.SceneActive) throw new Exception("Inactive theme "+index);
+                    ToggleRaw();
+                    if(level != 0) throw new Exception("Delayed bypass");
+                    Application.DoEvents();
+                    ToggleRaw();
+                    Preferences(true);
+                    if (dial.IsAnimating || dial.SceneActive) throw new Exception("Scene behind settings");
+                    Preferences(false);
+                    Conceal();
+                    if (feedback.Enabled || dial.SceneActive || dial.IsAnimating) throw new Exception("Hidden scene");
+                    RestorePanel();
+                    if (MotionAllowed && !dial.SceneActive) throw new Exception("Scene did not resume");
+                }
+                ApplySkin(0);
+                Console.WriteLine("All themed scenes pause and resume OK");
                 ToggleRaw(); ToggleRaw();
                 Preferences(true); Preferences(false); Conceal();
                 if (feedback.Enabled || LevelMeter.Enabled || transition.Enabled || dial.IsAnimating || list.IsAnimating || followPointer || slide != 0)

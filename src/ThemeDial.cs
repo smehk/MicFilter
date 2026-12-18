@@ -47,13 +47,21 @@ partial class Host
         void DrawTheme(Graphics g, Panel4 panel)
         {
             bool satin = panel.skin == 1, blade = panel.skin == 3;
-            g.DrawImageUnscaled(panel.art.Frame(level,ClientSize),0,0);
+            if (!movingArt || !satin)
+                g.DrawImageUnscaled(panel.art.Frame(movingArt ? 0 : level,ClientSize),0,0);
             g.ScaleTransform(Width / 680f, Height / SceneHeight);
             g.TranslateTransform(0, -80);
             g.InterpolationMode = InterpolationMode.HighQualityBilinear;
             g.PixelOffsetMode = PixelOffsetMode.Half;
 
             g.SmoothingMode = SmoothingMode.AntiAlias;
+            if (movingArt)
+            {
+                var state=g.Save();
+                if (satin) DrawSatin(g,panel,seconds,lean);
+                else DrawVesper(g,panel,blade);
+                g.Restore(state);
+            }
             g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
             Color text = satin ? Color.FromArgb(103,44,70) : Color.FromArgb(243,240,241);
             Color accent = satin ? Color.FromArgb(181,73,112) : Color.FromArgb(255,192,208);

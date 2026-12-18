@@ -40,7 +40,24 @@ partial class Host
             using var g = Graphics.FromImage(trim);
             g.Clear(Background);
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-            g.DrawImage(lace,new Rectangle(Point.Empty,size));
+            if (id == "seraphine")
+            {
+                // The four SVG corners were exported with unequal transparent margins.
+                // Mirror the same motif at the physical edges, including fractional DPI.
+                g.PixelOffsetMode = PixelOffsetMode.Half;
+                int w=(int)Math.Round(size.Width*300d/1360);
+                int h=(int)Math.Round(size.Height*300d/1008);
+                foreach(int x in new[]{0,size.Width})
+                foreach(int y in new[]{0,size.Height})
+                {
+                    var state=g.Save();
+                    g.TranslateTransform(x,y);
+                    g.ScaleTransform(x==0 ? 1 : -1,y==0 ? 1 : -1);
+                    g.DrawImage(lace,new Rectangle(0,0,w,h),11,11,300,300,GraphicsUnit.Pixel);
+                    g.Restore(state);
+                }
+            }
+            else g.DrawImage(lace,new Rectangle(Point.Empty,size));
             return trim;
         }
         static Bitmap Surface(Size size) => new Bitmap(size.Width,size.Height,System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
@@ -69,7 +86,15 @@ partial class Host
             g.InterpolationMode = InterpolationMode.HighQualityBilinear;
             g.PixelOffsetMode = PixelOffsetMode.Half;
             var scene = new Rectangle(0,0,680,504);
-            g.DrawImage(lace,scene);
+            if (id=="seraphine")
+            {
+                var state=g.Save();
+                g.ResetTransform();
+                int top=(int)Math.Round(60*size.Width/510d);
+                g.DrawImageUnscaled(Trim(new Size(size.Width,(int)Math.Round(378*size.Width/510d))),0,-top);
+                g.Restore(state);
+            }
+            else g.DrawImage(lace,scene);
             g.DrawImage(source,scene);
             return frames[index] = next;
         }
@@ -101,6 +126,7 @@ partial class Host
         {
             if (index == skin) return;
             var next = index == 0 ? null : new ThemeArt(index);
+            ((Slider)Controls[0]).ClearDecor();
             art?.Dispose();
             art = next;
             skin = index;
@@ -168,7 +194,17 @@ partial class Host
             int mx = pink ? 51 : 27;
             g.DrawImage(art.Mark,R(mx,25,60,38));
             using var brush = new SolidBrush(pink ? ink : Color.FromArgb(75,3,18));
-            g.FillEllipse(brush,R(mx+28+(int)Math.Round(gazeX*2),39+(int)Math.Round(gazeY),4,4));
+            float eyeX = (mx+29.7f)*ScaleFactor, eyeY=41*ScaleFactor;
+            float lid = (1-blink*.94f)*ScaleFactor;
+            brush.Color = pink ? ink : Color.FromArgb(15,13,18);
+            g.FillEllipse(brush,eyeX-7.5f*ScaleFactor,eyeY-5.3f*ScaleFactor,15*ScaleFactor,10.6f*ScaleFactor);
+            brush.Color=Color.FromArgb(255,248,245);
+            g.FillEllipse(brush,eyeX-6.7f*ScaleFactor,eyeY-4.6f*lid,13.4f*ScaleFactor,9.2f*lid);
+            brush.Color = pink ? ink : Color.FromArgb(101,4,22);
+            eyeX+=gazeX*2.8f*ScaleFactor;
+            eyeY+=gazeY*lid;
+            g.FillEllipse(brush,eyeX-3.5f*ScaleFactor,eyeY-3.5f*lid,7*ScaleFactor,7*lid);
+            g.FillEllipse(Brushes.White,eyeX+.25f*ScaleFactor,eyeY-2*lid,1.65f*ScaleFactor,1.65f*lid);
             using var font = new Font("Georgia",22*ScaleFactor,FontStyle.Bold,GraphicsUnit.Pixel);
             TextRenderer.DrawText(g,Brand.Name,font,R(left,27,127,36),ink,TextFormatFlags.NoPadding|TextFormatFlags.VerticalCenter|TextFormatFlags.SingleLine);
             OrbitText(g,StateLabel(),R(left+128,28,370-left-128,32),11*ScaleFactor,ink);

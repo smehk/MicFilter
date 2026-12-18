@@ -47,8 +47,14 @@ partial class Host
     {
         ApplicationConfiguration.Initialize();
         using var mouseOnly = new MouseOnly();
-        previewing = args.Length > 0 && args[0] is "--preview" or "test" or "--bench-ui";
+        previewing = args.Length > 0 && args[0] is "--preview" or "test" or "--bench-ui" or "--preview-motion";
         if (!previewing) LoadLanguage();
+        if (args.Length > 0 && args[0] == "--preview-motion")
+        {
+            using var demo = new Panel4();
+            demo.RenderMotion();
+            return;
+        }
         if (args.Length > 0 && args[0] == "--bench-ui")
         {
             using var form = new Panel4();

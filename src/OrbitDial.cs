@@ -15,6 +15,7 @@ partial class Host
         static readonly PointF[] Inner = new PointF[51], Outer = new PointF[51];
         static readonly Color Quiet = Color.FromArgb(87, 88, 93);
         readonly System.Windows.Forms.Timer motion = new() { Interval = 15 };
+        double previousLean;
         double displayed = level, origin = level, angle, lastAngle;
         int target = level, wheelDelta;
         long started;
@@ -90,6 +91,7 @@ partial class Host
         public void Settle()
         {
             motion.Stop();
+            lean = 0;
             displayed = origin = target = level;
             Invalidate();
         }
@@ -104,6 +106,7 @@ partial class Host
                 return;
             }
             if (target == level && motion.Enabled) return;
+            previousLean = lean;
             target = level;
             origin = displayed;
             started = Stopwatch.GetTimestamp();
@@ -111,10 +114,23 @@ partial class Host
             else motion.Start();
         }
 
+        internal void SampleMotion(int from,int to,double elapsed,double clock)
+        {
+            previousLean = 0;
+            level = target = to;
+            origin = from;
+            AnimateScene(clock);
+            Advance(elapsed);
+        }
+
         void Advance(double elapsed)
         {
-            if (elapsed >= DurationMs) { Settle(); return; }
-            double t = 1 - elapsed / DurationMs;
+            double duration = Skin == 0 ? DurationMs : 310;
+            if (elapsed >= (Skin == 0 ? duration : 1250)) { Settle(); return; }
+            double t = Math.Max(0,1 - elapsed / duration);
+            double secondsSinceInput = elapsed / 1000;
+            lean = (previousLean*Math.Cos(secondsSinceInput*15) +
+                Math.Clamp((target-origin)/22.5,-1,1)*Math.Sin(secondsSinceInput*15))*Math.Exp(-3.7*secondsSinceInput);
             displayed = target + (origin - target) * t * t * t;
             Invalidate();
         }
@@ -273,7 +289,7 @@ partial class Host
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing) { motion.Dispose(); number?.Dispose(); }
+            if (disposing) { DisposeSatin(); motion.Dispose(); number?.Dispose(); }
             base.Dispose(disposing);
         }
 

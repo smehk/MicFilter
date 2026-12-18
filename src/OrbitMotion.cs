@@ -50,7 +50,7 @@ partial class Host
             if (slide == offset) return;
             slide = offset;
             voice.Top = Px(244+slide);
-            Controls[0].Top = Px((skin == 0 ? 74 : 60)+slide);
+            Controls[0].Top = Px(skin == 0 ? 74+slide : 60);
         }
         void AdvanceTransition()
         {

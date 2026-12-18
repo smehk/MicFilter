@@ -45,6 +45,7 @@ function New-SourceBundle {
             if($part -notin "lace","mark"){$files+="assets/themes/$skin-$part-96.png"}
         }
     }
+    foreach($part in 'wing','halo','bow','dial','fill'){$files+="assets/themes/seraphine-motion-$part.png"}
     $bundle=Join-Path $stage 'AppSource.zip'
     $zip=[IO.Compression.ZipFile]::Open($bundle,'Create')
     try {
@@ -149,7 +150,7 @@ try {
     New-SourceBundle
     & $Compiler -q installer/Setup.iss
     if($LASTEXITCODE){throw 'Compilation Inno Setup'}
-    Get-FileHash releases/MicFilter-1.7.0-direct/MicFilter-Setup.exe
+    Get-FileHash releases/MicFilter-1.7.1-direct/MicFilter-Setup.exe
 } finally {
     try { if($cleanStage){Remove-GeneratedTree $stage} } finally { Pop-Location }
 }

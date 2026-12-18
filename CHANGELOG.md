@@ -1,5 +1,11 @@
 # Historique
 
+## 1.7.1 · Animations natives
+
+- Vesper Rosé et Vesper Lame retrouvent une jauge continue. Le liquide oscille puis se stabilise, la goutte reste suspendue et les reflets suivent le métal.
+- Séraphine Satin retrouve ses ailes mobiles, les reflets du halo et le nœud qui accompagne le geste. La dentelle est alignée sur les bords de la fenêtre.
+- Les animations décoratives s’arrêtent dans les paramètres et lorsque la fenêtre est masquée ou réduite. Le vumètre mesure toujours le signal de sortie. Le moteur audio reste inchangé.
+
 ## 1.7.0 · Apparences et mises à jour
 
 - Orbit, Séraphine Satin, Vesper Rosé et Vesper Lame dans l’installeur et dans les paramètres. Le thème est mémorisé pour chaque compte Windows.
