@@ -1,6 +1,6 @@
 #define Exe "MicFilter.exe"
 #define AppName GetStringFileInfo("..\builds\publish\MicFilter.exe", "ProductName")
-#define Version "1.6.1"
+#define Version "1.7.0"
 #define ControllerHash GetSHA256OfFile("..\builds\Controller.exe")
 [Setup]
 AppId=RNNoise4
@@ -45,6 +45,13 @@ it.ReadyLabel1=Il driver richiede autorizzazione e può influire sugli hub USB. 
 pt.ReadyLabel1=O driver exige autorização e pode afetar hubs USB. O Windows pode selecionar o MicFilter por padrão. O driver permanece após a desinstalação.
 tr.ReadyLabel1=Sürücü için Windows izni gerekir. USB hub’ları etkilenebilir. Windows varsayılan olarak MicFilter’ı seçebilir. Sürücü kaldırma sonrasında kalır.
 [CustomMessages]
+fr.Updating=Mise à jour en cours…
+en.Updating=Updating…
+es.Updating=Actualizando…
+de.Updating=Aktualisierung läuft…
+it.Updating=Aggiornamento in corso…
+pt.Updating=Atualizando…
+tr.Updating=Güncelleniyor…
 fr.Tagline=Ta voix, sans les bruits de fond.
 fr.BeginSetup=Installer
 fr.Appearance=Choisir l’apparence
@@ -224,6 +231,27 @@ Source: "..\builds\skin-de.bmp"; Flags: dontcopy
 Source: "..\builds\skin-it.bmp"; Flags: dontcopy
 Source: "..\builds\skin-pt.bmp"; Flags: dontcopy
 Source: "..\builds\skin-tr.bmp"; Flags: dontcopy
+Source: "..\builds\skin-seraphine.bmp"; Flags: dontcopy
+Source: "..\builds\skin-vesper-rose.bmp"; Flags: dontcopy
+Source: "..\builds\skin-vesper-lame.bmp"; Flags: dontcopy
+Source: "..\builds\skin-seraphine-en.bmp"; Flags: dontcopy
+Source: "..\builds\skin-seraphine-de.bmp"; Flags: dontcopy
+Source: "..\builds\skin-seraphine-es.bmp"; Flags: dontcopy
+Source: "..\builds\skin-seraphine-it.bmp"; Flags: dontcopy
+Source: "..\builds\skin-seraphine-pt.bmp"; Flags: dontcopy
+Source: "..\builds\skin-seraphine-tr.bmp"; Flags: dontcopy
+Source: "..\builds\skin-vesper-rose-en.bmp"; Flags: dontcopy
+Source: "..\builds\skin-vesper-rose-de.bmp"; Flags: dontcopy
+Source: "..\builds\skin-vesper-rose-es.bmp"; Flags: dontcopy
+Source: "..\builds\skin-vesper-rose-it.bmp"; Flags: dontcopy
+Source: "..\builds\skin-vesper-rose-pt.bmp"; Flags: dontcopy
+Source: "..\builds\skin-vesper-rose-tr.bmp"; Flags: dontcopy
+Source: "..\builds\skin-vesper-lame-en.bmp"; Flags: dontcopy
+Source: "..\builds\skin-vesper-lame-de.bmp"; Flags: dontcopy
+Source: "..\builds\skin-vesper-lame-es.bmp"; Flags: dontcopy
+Source: "..\builds\skin-vesper-lame-it.bmp"; Flags: dontcopy
+Source: "..\builds\skin-vesper-lame-pt.bmp"; Flags: dontcopy
+Source: "..\builds\skin-vesper-lame-tr.bmp"; Flags: dontcopy
 Source: "..\builds\publish\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
 Source: "..\builds\AppSource.zip"; DestDir: "{app}\Sources"; Flags: ignoreversion
 Source: "..\dependencies\PluginSource.zip"; DestDir: "{app}\Sources"; Flags: ignoreversion
@@ -242,6 +270,8 @@ Root: HKCU; Subkey: "Software\MicFilter"; ValueType: string; ValueName: "Skin"; 
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "Hushfin"; ValueData: """{app}\{#Exe}"" --tray"; Check: StartupEnabled
 [Run]
 Filename: "{app}\{#Exe}"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent; Check: CanLaunch
+Filename: "{app}\{#Exe}"; WorkingDir: "{app}"; Flags: nowait skipifnotsilent; Parameters: "--tray"; Check: RestartHidden
+Filename: "{app}\{#Exe}"; WorkingDir: "{app}"; Flags: nowait skipifnotsilent; Check: RestartVisible
 [Code]
 const
   RunKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
@@ -262,7 +292,16 @@ var
   PercentLabel, Detail, TaskLabel: TNewStaticText;
   CancelAction: TBitmapButton;
   InstallAction, ContinueAction: TBitmapButton;
-  OrbitChoice: TNewRadioButton;
+  Choices: array[0..3] of TNewRadioButton;
+  SkinIds: array[0..3] of String;
+  SkinFiles: array[0..3] of String;
+  Preview: TBitmapImage;
+  Frame: TPanel;
+  ReviewSkin: TNewStaticText;
+  SkinIndex, InitialSkin: Integer;
+  SameVersion: Boolean;
+  UpdateCaption: String;
+  LastUpdatePercent: Integer;
 
 const
   Graphite = $1F1C1B;
@@ -360,15 +399,41 @@ begin
   end;
 end;
 
-procedure ChooseOrbit(Sender: TObject);
+procedure ShowSkin(Index: Integer);
+var W, H: Integer;
 begin
-  OrbitChoice.Checked := True;
-  WizardForm.ActiveControl := OrbitChoice;
+  SkinIndex := Index;
+  Preview.Bitmap.LoadFromFile(ExpandConstant('{tmp}\') + SkinFiles[Index]);
+  W := X(400);
+  H := W * Preview.Bitmap.Height div Preview.Bitmap.Width;
+  if H > Y(270) then begin
+    H := Y(270);
+    W := H * Preview.Bitmap.Width div Preview.Bitmap.Height;
+  end;
+  Frame.SetBounds((Gallery.Width - W) div 2 - 1, Y(250)-H div 2, W+2, H+2);
+  Preview.SetBounds(1, 1, W, H);
+end;
+
+procedure ChooseSkin(Sender: TObject);
+var I: Integer;
+begin
+  for I := 0 to 3 do
+    if (Sender = Choices[I]) and Choices[I].Checked then ShowSkin(I);
+end;
+
+procedure CycleSkin(Sender: TObject);
+var I: Integer;
+begin
+  I := (SkinIndex + 1) mod 4;
+  Choices[I].Checked := True;
+  if SkinIndex <> I then ShowSkin(I);
+  WizardForm.ActiveControl := Choices[I];
 end;
 
 function SelectedSkin(Param: String): String;
 begin
-  Result := 'orbit';
+  if WizardSilent then Result := 'orbit'
+  else Result := SkinIds[SkinIndex];
 end;
 
 procedure CancelSetup(Sender: TObject);
@@ -440,6 +505,8 @@ end;
 procedure Maintain(Sender: TObject);
 begin
   Repairing := True;
+  Choices[InitialSkin].Checked := True;
+  if SkinIndex <> InitialSkin then ShowSkin(InitialSkin);
   NextPage(Sender);
 end;
 
@@ -462,7 +529,7 @@ function NextButtonClick(CurPageID: Integer): Boolean;
 begin
   Result := True;
   if WizardSilent then Exit;
-  if (CurPageID = Appearance.ID) and Existing and not Repairing then begin
+  if (CurPageID = Appearance.ID) and SameVersion and not Repairing then begin
     Result := False;
     ApplyOnly(nil);
   end;
@@ -504,6 +571,16 @@ begin
   Result := not RebootPending;
 end;
 
+function RestartHidden: Boolean;
+begin
+  Result := WizardSilent and CanLaunch and (ExpandConstant('{param:MFRESTART|}') = 'tray');
+end;
+
+function RestartVisible: Boolean;
+begin
+  Result := WizardSilent and CanLaunch and (ExpandConstant('{param:MFRESTART|}') = 'open');
+end;
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var Helper: String; Code: Integer;
 begin
@@ -531,13 +608,14 @@ begin
   else Result := Result + ' (' + IntToStr(Code) + ')';
 end;
 procedure InitializeWizard;
-var Preview: TBitmapImage; Frame: TPanel; FileName, InstalledVersion: String; W, H: Integer;
+var FileName, InstalledVersion, SavedSkin: String; W, H, I: Integer;
 begin
+  Existing := RegQueryStringValue(HKCU, LegacyKey+'_is1', 'DisplayVersion',InstalledVersion);
   if WizardSilent then Exit;
   Intro := CreateCustomPage(wpSelectDir, '{#AppName}', '');
   Appearance := CreateCustomPage(Intro.ID, CustomMessage('Appearance'), '');
   Hero := ScreenPanel;
-  Existing := RegQueryStringValue(HKCU, LegacyKey+'_is1', 'DisplayVersion',InstalledVersion);
+  SameVersion := Existing and (InstalledVersion = '{#Version}');
   MaintenanceTitle := CustomMessage('Repair');
   if Existing and (InstalledVersion <> '{#Version}') then MaintenanceTitle := CustomMessage('Update');
   ExtractTemporaryFile('logo.bmp');
@@ -555,19 +633,41 @@ begin
   H := W * 2 div 3;
   Picture.SetBounds(X(346), Y(267)-H div 2, W, H);
   LabelText(Hero, '{#AppName}', 52, 152, 310, 90, 62, False, True);
-  if Existing then begin
+  if SameVersion then begin
     InstallAction := ActionButton(Hero,50,264,CustomMessage('Change'),True);
     ActionButton(Hero,50,326,MaintenanceTitle,True).OnClick := @Maintain;
   end else begin
     LabelText(Hero, CustomMessage('Tagline'), 53, 249, 308, 60, 16, False, False);
-    InstallAction := ActionButton(Hero, 50, 310, CustomMessage('BeginSetup'), True);
+    if Existing then InstallAction := ActionButton(Hero,50,310,MaintenanceTitle,True)
+    else InstallAction := ActionButton(Hero, 50, 310, CustomMessage('BeginSetup'), True);
   end;
   Gallery := ScreenPanel;
   Header(Gallery);
   LabelText(Gallery, CustomMessage('Appearance'), 20, 62, 774, 52, 30, True, True);
-  if ActiveLanguage = 'fr' then FileName := 'skin-default.bmp'
-  else FileName := 'skin-' + ActiveLanguage + '.bmp';
-  ExtractTemporaryFile(FileName);
+  SkinIds[0] := 'orbit';
+  SkinIds[1] := 'seraphine';
+  SkinIds[2] := 'vesper-rose';
+  SkinIds[3] := 'vesper-lame';
+  if ActiveLanguage = 'fr' then SkinFiles[0] := 'skin-default.bmp'
+  else SkinFiles[0] := 'skin-' + ActiveLanguage + '.bmp';
+  RegQueryStringValue(HKCU,SettingsKey,'Skin',SavedSkin);
+  for I := 0 to 3 do begin
+    if I > 0 then begin
+      FileName := 'skin-' + SkinIds[I];
+      if ActiveLanguage <> 'fr' then FileName := FileName + '-' + ActiveLanguage;
+      SkinFiles[I] := FileName + '.bmp';
+    end;
+    ExtractTemporaryFile(SkinFiles[I]);
+    if CompareText(SkinIds[I],SavedSkin) = 0 then InitialSkin := I;
+    Choices[I] := TNewRadioButton.Create(Gallery);
+    Choices[I].Parent := Gallery;
+    Choices[I].SetBounds(X(95+I*166), Y(395), X(161), Y(32));
+    Choices[I].Font.Height := -X(17);
+  end;
+  Choices[0].Caption := 'Orbit';
+  Choices[1].Caption := 'Séraphine Satin';
+  Choices[2].Caption := 'Vesper Rosé';
+  Choices[3].Caption := 'Vesper Lame';
   Frame := TPanel.Create(Gallery);
   Frame.Parent := Gallery;
   Frame.ParentBackground := False;
@@ -576,26 +676,14 @@ begin
   Frame.Color := Gold;
   Preview := TBitmapImage.Create(Frame);
   Preview.Parent := Frame;
-  Preview.Bitmap.LoadFromFile(ExpandConstant('{tmp}\') + FileName);
-  W := X(400);
-  H := W * Preview.Bitmap.Height div Preview.Bitmap.Width;
-  if H > Y(260) then begin
-    H := Y(260);
-    W := H * Preview.Bitmap.Width div Preview.Bitmap.Height;
-  end;
-  Frame.SetBounds((Gallery.Width - W) div 2 - 1, Y(115), W+2, H+2);
-  Preview.SetBounds(1, 1, W, H);
   Preview.Stretch := True;
   Preview.Cursor := crHand;
-  Preview.OnClick := @ChooseOrbit;
-  OrbitChoice := TNewRadioButton.Create(Gallery);
-  OrbitChoice.Parent := Gallery;
-  OrbitChoice.SetBounds(Frame.Left, Frame.Top + H + Y(10), W, Y(33));
-  OrbitChoice.Font.Height := -X(17);
-  OrbitChoice.Caption := 'Orbit';
-  OrbitChoice.Checked := True;
+  Preview.OnClick := @CycleSkin;
+  Choices[InitialSkin].Checked := True;
+  ShowSkin(InitialSkin);
+  for I := 0 to 3 do Choices[I].OnClick := @ChooseSkin;
   ActionButton(Gallery, 18, 445, CustomMessage('Previous'), False);
-  if Existing then begin
+  if SameVersion then begin
     ContinueAction := ActionButton(Gallery,600,445,CustomMessage('Apply'),True);
     ContinueAction.OnClick := @ApplyOnly;
   end else ContinueAction := ActionButton(Gallery,600,445,CustomMessage('ContinueSetup'),True);
@@ -604,7 +692,7 @@ begin
   if Existing then LabelText(Review, MaintenanceTitle,34,76,750,56,30,False,True)
   else LabelText(Review,CustomMessage('Prepare'),34,76,750,56,30,False,True);
   LabelText(Review,'{#AppName}  {#Version}   ·   Windows x64',36,154,740,38,20,False,True);
-  LabelText(Review,CustomMessage('Filter')+'   ·   RNNoise     /     .NET 10     /     Orbit',36,196,732,40,16,False,False);
+  ReviewSkin := LabelText(Review,'',36,196,732,40,16,False,False);
   if DriverPresent then FileName := CustomMessage('DriverOK')
   else FileName := CustomMessage('DriverMissing');
   LabelText(Review,'usbip-win2   ·   '+FileName,36,264,740,42,18,False,True);
@@ -642,15 +730,36 @@ begin
 end;
 
 procedure CurPageChanged(CurPageID: Integer);
+var W, H: Integer;
 begin
-  if WizardSilent then Exit;
+  if WizardSilent then begin
+    // /SILENT shows Inno's native progress gauge. /VERYSILENT stays hidden.
+    if (CurPageID = wpInstalling) and RestartVisible then begin
+      // Undo the gallery enlargement (WizardSizePercent) for this page only.
+      W := WizardForm.ClientWidth * 100 div 150;
+      H := WizardForm.ClientHeight * 100 div 140;
+      WizardForm.Left := WizardForm.Left + (WizardForm.ClientWidth - W) div 2;
+      WizardForm.Top := WizardForm.Top + (WizardForm.ClientHeight - H) div 2;
+      WizardForm.ClientWidth := W;
+      WizardForm.ClientHeight := H;
+      UpdateCaption := '{#AppName} · ' + CustomMessage('Updating');
+      LastUpdatePercent := -1;
+      WizardForm.Caption := UpdateCaption;
+      WizardForm.PageNameLabel.Caption := CustomMessage('Updating');
+      WizardForm.PageDescriptionLabel.Caption := '{#AppName}  {#Version}';
+    end;
+    Exit;
+  end;
   StopAnimation;
   Hero.Visible := CurPageID = Intro.ID;
   Gallery.Visible := CurPageID = Appearance.ID;
   Review.Visible := CurPageID = wpReady;
   Progress.Visible := CurPageID = wpInstalling;
   Finished.Visible := CurPageID = wpFinished;
-  if Review.Visible then WizardForm.ActiveControl := WizardForm.NextButton;
+  if Review.Visible then begin
+    ReviewSkin.Caption := CustomMessage('Filter')+'   ·   RNNoise     /     .NET 10     /     '+Choices[SkinIndex].Caption;
+    WizardForm.ActiveControl := WizardForm.NextButton;
+  end;
   if Hero.Visible then begin
     Repairing := False;
     Hero.BringToFront;
@@ -673,8 +782,15 @@ end;
 procedure CurInstallProgressChanged(CurProgress, MaxProgress: Integer);
 var N: Integer; FileName: String;
 begin
-  if WizardSilent or (MaxProgress <= 0) then Exit;
+  if MaxProgress <= 0 then Exit;
   N := Round(100.0 * CurProgress / MaxProgress);
+  if WizardSilent then begin
+    if (UpdateCaption <> '') and (N <> LastUpdatePercent) then begin
+      WizardForm.Caption := UpdateCaption + '  ' + IntToStr(N) + ' %';
+      LastUpdatePercent := N;
+    end;
+    Exit;
+  end;
   PercentLabel.Caption := IntToStr(N)+' %';
   Fill.Width := Track.Width * N div 100;
   FileName := ExtractFileName(WizardForm.FilenameLabel.Caption);
@@ -691,7 +807,7 @@ end;
 
 function SaveSkin: Boolean;
 begin
-  Result := True;
+  Result := (not WizardSilent and not Repairing) or not RegValueExists(HKCU, SettingsKey, 'Skin');
 end;
 
 
@@ -699,7 +815,9 @@ function StartupEnabled: Boolean;
 var Preference: AnsiString;
 begin
   Result := RegValueExists(HKCU, RunKey, 'Hushfin') or RegValueExists(HKCU, RunKey, 'RNNoise4');
-  if Result then Exit;
+  // An absent Run value on upgrade is an intentional opt-out, even if the
+  // application has never written its preferences or a stale backup exists.
+  if Result or Existing then Exit;
   if LoadStringFromFile(ExpandConstant('{localappdata}\Hushfin\niveau.startup'), Preference) then
     Result := Preference = '1'
   else

@@ -8,7 +8,7 @@ using System.Windows.Forms;
 
 partial class Host
 {
-    sealed class Slider : Control
+    sealed partial class Slider : Control
     {
         const int Step = 20;
         const double Start = 143, Sweep = 254, DurationMs = 165;
@@ -41,7 +41,8 @@ partial class Host
             float next = Math.Max(LevelMeter.Scale(peak), transmitted - decay);
             if (next == transmitted) return;
             transmitted = next;
-            Invalidate();
+            if (Skin == 0) Invalidate();
+            else InvalidateMeter();
         }
 
         void DrawMeter(Graphics g,Pen pen)
@@ -134,6 +135,14 @@ partial class Host
         // Logical angles start at the lower left and increase clockwise.
         bool AngleAt(Point point, out double degrees)
         {
+            if (Skin == 1)
+            {
+                var p = Logical(point);
+                double dx = p.X - 340, dy = p.Y - 249;
+                degrees = (Math.Atan2(dy, dx) * 180 / Math.PI - 135 + 360) % 360;
+                double rr = dx * dx + dy * dy;
+                return rr >= 36 * 36 && (dragging || rr <= 145 * 145);
+            }
             double x = point.X * 180d / Math.Max(1, Width) - 90;
             double y = point.Y * 168d / Math.Max(1, Height) - 88;
             degrees = (Math.Atan2(y, x) * 180 / Math.PI - Start + 360) % 360;
@@ -145,24 +154,34 @@ partial class Host
             base.OnMouseDown(e);
             if (e.Button != MouseButtons.Left) return;
             Focus();
+            if (Skin is 2 or 3)
+            {
+                if (!LinearLevel(e.Location)) return;
+                dragging = true;
+                Capture = true;
+                return;
+            }
             if (!AngleAt(e.Location, out double initial)) return;
+            double sweep = Skin == 1 ? 270 : Sweep;
             // Accept the entire end marker but ignore presses in the empty sector.
-            if (initial > Sweep + 7 && initial < 353) return;
+            if (initial > sweep + 7 && initial < 353) return;
             lastAngle = initial;
-            angle = initial >= 353 ? 0 : Math.Min(initial, Sweep);
+            angle = initial >= 353 ? 0 : Math.Min(initial, sweep);
             dragging = true;
             Capture = true;
-            SelectLevel(Step * (int)Math.Round(angle * 5 / Sweep, MidpointRounding.AwayFromZero));
+            SelectLevel(Step * (int)Math.Round(angle * 5 / sweep, MidpointRounding.AwayFromZero));
         }
 
         void DragTo(Point point)
         {
+            if (Skin is 2 or 3) { LinearLevel(point); return; }
+            double sweep = Skin == 1 ? 270 : Sweep;
             if (!AngleAt(point, out double current)) return;
             // Unwrap deltas so crossing the bottom gap cannot jump to the opposite endpoint.
             double delta = Math.IEEERemainder(current - lastAngle, 360);
             lastAngle = current;
-            angle = Math.Clamp(angle + delta, Sweep - 360, 360);
-            double value = Math.Clamp(angle / Sweep * 100, 0, 100);
+            angle = Math.Clamp(angle + delta, sweep - 360, 360);
+            double value = Math.Clamp(angle / sweep * 100, 0, 100);
             if (Math.Abs(value - level) > 11)
                 SelectLevel(Step * (int)Math.Round(value / Step, MidpointRounding.AwayFromZero));
         }
@@ -213,6 +232,11 @@ partial class Host
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
+            if (Parent is Panel4 panel && panel.skin > 0 && panel.art != null)
+            {
+                DrawTheme(g, panel);
+                return;
+            }
             g.ScaleTransform(Width / 180f, Height / 168f);
             g.SmoothingMode = SmoothingMode.AntiAlias;
             using var pen = new Pen(ivory) { StartCap = LineCap.Round, EndCap = LineCap.Round };

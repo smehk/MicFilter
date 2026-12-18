@@ -30,7 +30,7 @@ function Remove-GeneratedTree([string]$Path) {
 }
 function New-SourceBundle {
     $files=@('src/MicFilter.csproj','src/packages.lock.json','installer/Setup.iss','installer/hero.bmp','installer/logo.bmp','tools/MakeIcon.ps1',
-        'tools/RenderHero.cjs','tools/PrepareController.ps1','installer/Controller.cs','dependencies/USBip.txt','docs/installation/MicFilter-v2.html',
+        'tools/RenderHero.cjs','tools/PrepareController.ps1','tools/SignUpdate.ps1','installer/Controller.cs','dependencies/USBip.txt','docs/installation/MicFilter-v2.html',
         'docs/readme/micfilter.svg','docs/readme/orbit.png','docs/readme/installation.png','docs/readme/signal.svg',
         'README.fr.md','docs/readme/micfilter-en.svg','docs/readme/orbit-en.png','docs/readme/settings-en.png',
         'docs/readme/signal-en.svg','docs/readme/setup-en.svg','docs/readme/setup-fr.svg',
@@ -38,6 +38,13 @@ function New-SourceBundle {
         'assets/MicFilter.ico','Build.ps1','LICENSE','README.md','docs/Licences.md','docs/Essai.md','docs/Audio.md','docs/Validation.md','CHANGELOG.md','docs/Pilotes.md','docs/Pilotes-2026-12-17.md','docs/Recherche-autonome.md','docs/Controle-USB.md')
     $files+=@(Get-ChildItem -LiteralPath src -File -Filter '*.cs' -Force | Sort-Object Name | ForEach-Object {"src/$($_.Name)"})
     $files+=@(Get-ChildItem -LiteralPath src/VirtualDriver/DirectMic -File -Filter '*.cs' | Sort-Object Name | ForEach-Object {"src/VirtualDriver/DirectMic/$($_.Name)"})
+    foreach($skin in 'seraphine','vesper-rose','vesper-lame'){
+        $files+=@("docs/readme/$skin.png","docs/readme/$skin-en.png")
+        foreach($part in '0','20','40','60','80','100','lace','mark'){
+            $files+="assets/themes/$skin-$part.png"
+            if($part -notin "lace","mark"){$files+="assets/themes/$skin-$part-96.png"}
+        }
+    }
     $bundle=Join-Path $stage 'AppSource.zip'
     $zip=[IO.Compression.ZipFile]::Open($bundle,'Create')
     try {
@@ -61,29 +68,32 @@ function New-SourceBundle {
     [IO.File]::Move($bundle,(Join-Path $buildRoot 'AppSource.zip'),$true)
 }
 function New-SkinPreview {
-    $image=Join-Path $buildRoot 'skin-default.bmp'
-    if(Test-Path -LiteralPath $image){
-        Assert-LocalBuildPath $image
-        [IO.File]::Move($image,(Join-Path $stage 'old-skin.bmp'))
-    }
     $scratch=[IO.Directory]::CreateTempSubdirectory('MicFilterPreview-')
-    try {
     $process=Start-Process -FilePath "$publish\MicFilter.exe" -ArgumentList '--preview' -WorkingDirectory $scratch.FullName -WindowStyle Hidden -PassThru -RedirectStandardError "$buildRoot/preview.err"
     try {
         if(!$process.WaitForExit(30000)){ $process.Kill(); throw 'Aperçu bloqué' }
         if($process.ExitCode -ne 0){throw "Aperçu en échec : $($process.ExitCode)"}
     } finally {$process.Dispose()}
-    foreach($name in 'default','en','es','de','it','pt','tr'){
-        $leaf="skin-$name.bmp"
-        Move-Item -LiteralPath (Join-Path $scratch.FullName $leaf) -Destination (Join-Path $buildRoot $leaf) -Force
+    foreach($skin in 'orbit','seraphine','vesper-rose','vesper-lame'){
+        $width,$height=if($skin -eq 'orbit'){410,275}else{510,378}
+        foreach($code in 'fr','en','es','de','it','pt','tr'){
+            $name=if($skin -eq 'orbit'){
+                if($code -eq 'fr'){'default'}else{$code}
+            }elseif($code -eq 'fr'){$skin}else{"$skin-$code"}
+            $leaf="skin-$name.bmp"
+            $image=Join-Path $scratch.FullName $leaf
+            if((Get-Item -LiteralPath $image).LinkType){throw 'Unexpected link'}
+            $bytes=[IO.File]::ReadAllBytes($image)
+            if($bytes.Length -lt 54 -or $bytes[0] -ne 66 -or $bytes[1] -ne 77 -or
+                [BitConverter]::ToInt32($bytes,18) -ne $width -or [Math]::Abs([BitConverter]::ToInt32($bytes,22)) -ne $height){
+                throw "Aperçu $leaf incorrect, dimensions attendues $width × $height"
+            }
+            $destination=Join-Path $buildRoot $leaf
+            if(Test-Path -LiteralPath $destination){Assert-LocalBuildPath $destination}
+            [IO.File]::Move($image,$destination,$true)
+        }
     }
-    } finally { if($scratch.GetFileSystemInfos().Length -eq 0){$scratch.Delete()} }
-    Assert-LocalBuildPath $image
-    $bytes=[IO.File]::ReadAllBytes($image)
-    if($bytes.Length -lt 54 -or $bytes[0] -ne 66 -or $bytes[1] -ne 77 -or
-        [BitConverter]::ToInt32($bytes,18) -ne 410 -or [Math]::Abs([BitConverter]::ToInt32($bytes,22)) -ne 275){
-        throw 'Aperçu BMP 410 × 275 attendu'
-    }
+    $scratch.Delete()
 }
 
 Push-Location $PSScriptRoot
@@ -139,7 +149,7 @@ try {
     New-SourceBundle
     & $Compiler -q installer/Setup.iss
     if($LASTEXITCODE){throw 'Compilation Inno Setup'}
-    Get-FileHash releases/MicFilter-1.6.1-direct/MicFilter-Setup.exe
+    Get-FileHash releases/MicFilter-1.7.0-direct/MicFilter-Setup.exe
 } finally {
     try { if($cleanStage){Remove-GeneratedTree $stage} } finally { Pop-Location }
 }

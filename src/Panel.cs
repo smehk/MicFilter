@@ -72,16 +72,24 @@ partial class Host
         }
         internal int previous = level > 0 ? level : 100;
         Rectangle R(int x,int y,int w,int h) => new(Px(x),Px(y),Px(w),Px(h));
-        readonly Rectangle gear = new(276,15,36,34), minimize = new(312,15,36,34), raw = new(206,172,180,42), locale = new(196,79,188,37), boot = new(326,124,58,34);
+        Rectangle gear = new(276,15,36,34), minimize = new(312,15,36,34), raw = new(206,172,180,42), locale = new(196,79,188,37), boot = new(326,124,58,34);
         float ScaleFactor => previewing ? 1f : DeviceDpi / 96f;
         int Px(int value) => (int)Math.Round(value * ScaleFactor);
         Point Physical(int x, int y) => new(Px(x), Px(y));
         Point Logical(Point point) => new((int)(point.X / ScaleFactor), (int)(point.Y / ScaleFactor));
         void Fit()
         {
-            Size = new Size(Px(410), Px(275));
-            voice.Bounds = R(24,162,360,102);
-            Controls[0].Bounds = R(14,74,180,168);
+            bool wide = skin != 0 && !preferences;
+            Size = wide ? new Size(Px(510),Px(378)) : new Size(Px(410),Px(preferences ? 358 : 275));
+            gear.X = wide ? 376 : 276;
+            minimize.X = wide ? 412 : 312;
+            close.X = wide ? 448 : 348;
+            select = wide ? new(40,306,278,42) : new(206,114,180,42);
+            raw = wide ? new(332,306,138,42) : new(206,172,180,42);
+            BackColor = wide ? art.Background : Graphite;
+            Controls[0].BackColor = BackColor;
+            voice.Bounds = R(24,244+slide,360,102);
+            Controls[0].Bounds = wide ? R(0,60+slide,510,238) : R(14,74+slide,180,168);
             Invalidate(true);
         }
         protected override void OnDpiChanged(DpiChangedEventArgs e)
@@ -111,6 +119,8 @@ partial class Host
             Controls.Add(slider);
             voice.Visible = false;
             Controls.Add(voice);
+            if (!previewing) ApplySkin(ReadSkin());
+            Disposed += (_,_) => { art?.Dispose(); languages.Dispose(); list.Dispose(); };
             feedback.Tick += (_,_) =>
             {
                 if (!PanelVisible) return;
@@ -131,7 +141,9 @@ partial class Host
             languages.Close();
             bool changed = preferences != open;
             preferences = open;
-            if (open) startup = previewing || Auto();
+            if (open) { startup = previewing || Auto(); autoUpdate = previewing || Updates.Enabled; }
+            Fit();
+            if (Visible) KeepVisible();
             Controls[0].Visible = !open;
             voice.Visible = open;
             SyncFeedback();
@@ -185,17 +197,19 @@ partial class Host
             if (minimize.Contains(p)) return 7;
             if (gear.Contains(p)) return 2;
             p.Y -= slide;
-            if (preferences) return locale.Contains(p) ? 5 : boot.Contains(p) ? 6 : 0;
+            if (preferences) return appearance.Contains(p) ? 8 : updates.Contains(p) ? 9 : locale.Contains(p) ? 5 : boot.Contains(p) ? 6 : 0;
             return select.Contains(p) ? 1 : raw.Contains(p) ? 4 : 0;
         }
         void Gaze(Point point)
         {
             if (!followPointer) return;
-            var (a,b) = Direction(Logical(point));
+            var pos = Logical(point);
+            if (!preferences && skin != 0) pos.Offset(skin==1 ? -43 : -19,-14);
+            var (a,b) = Direction(pos);
             if (a == gazeX && b == gazeY) return;
             static float Approach(float from, float to) => Math.Abs(to-from) < .02f ? to : from + (to-from)*.45f;
             gazeX = Approach(gazeX,a);
-            gazeY = Approach(gazeY,b); Invalidate(R(20,10,36,44));
+            gazeY = Approach(gazeY,b); Invalidate(R(20,10,100,62));
         }
         protected override void OnMouseMove(MouseEventArgs e)
         {
@@ -224,6 +238,11 @@ partial class Host
                 case 7: WindowState = FormWindowState.Minimized; break;
                 case 4: ToggleRaw(); break;
                 case 5: Languages(); break;
+                case 8: ChooseSkin(); break;
+                case 9:
+                    if (!previewing) { Updates.Enabled = !autoUpdate; autoUpdate = Updates.Enabled; }
+                    Invalidate();
+                    break;
                 case 6: startup = Auto(!startup); StartTransition(false); Invalidate(); break;
             }
         }
@@ -281,6 +300,7 @@ partial class Host
             void Label(string text,Rectangle rect,int size,Color color,bool center=false,bool bold=false,bool geometric=false)
                 => OrbitText(g,text,rect,size*ScaleFactor,color,center,bold,geometric);
 
+            if (!preferences && skin != 0) { PaintTheme(g); return; }
             Pixel.Logo(g,R(24,15,28,35),gazeX,gazeY);
             Label(preferences?L(2):Brand.Name,R(62,14,preferences?210:111,37),20,ivory,false,true,true);
             if (hover==7) Box(minimize,hot);
@@ -295,6 +315,7 @@ partial class Host
                 g.DrawLine(pen,Physical(288,33),Physical(302,33));
                 using var divider = new Pen(hot);
                 g.DrawLine(divider,Physical(24,64),Physical(384,64));
+                PaintChoices(g,y);
                 Label(L(1),R(24,79+y,165,37),15,ivory,false,false,true);
                 Box(locale with { Y = locale.Y+y },hover==5?hot:fill);
                 Pixel.Flag(g,R(207,90+y,24,16),language);

@@ -5,8 +5,8 @@
 <p align="center"><strong>Keep keyboard clicks and fan noise out of calls, games and streams.</strong><br>
 MicFilter runs locally on your CPU. No account or dedicated GPU required.</p>
 
-<p align="center"><a href="https://github.com/smehk/MicFilter/releases/download/v1.6.1/MicFilter-Setup.exe"><img src="docs/readme/setup-en.svg" width="306" alt="Download for Windows x64"></a><br>
-<sub><a href="https://github.com/smehk/MicFilter/releases/tag/v1.6.1">v1.6.1 prerelease</a> · Windows x64 · 76.8 MB · 7 languages · USB driver included</sub></p>
+<p align="center"><a href="https://github.com/smehk/MicFilter/releases/download/v1.7.0/MicFilter-Setup.exe"><img src="docs/readme/setup-en.svg" width="306" alt="Download for Windows x64"></a><br>
+<sub><a href="https://github.com/smehk/MicFilter/releases/tag/v1.7.0">v1.7.0 prerelease</a> · Windows x64 · 4 themes · 7 languages · USB driver included</sub></p>
 
 <p align="center"><img src="docs/readme/signal-en.svg" width="960" alt="Your microphone → MicFilter → Discord, OBS or a game"></p>
 
@@ -16,6 +16,10 @@ MicFilter runs locally on your CPU. No account or dedicated GPU required.</p>
 <td width="50%" align="center"><img src="docs/readme/settings-en.png" width="410" alt="Settings with Speak for 5 s, Before and After controls"><br><strong>Hear the difference</strong><br><sub>Compare the same five seconds with and without the filter.</sub></td>
 </tr>
 </table>
+
+<p align="center"><img src="docs/readme/seraphine-en.png" width="32%" alt="Séraphine Satin"> <img src="docs/readme/vesper-rose-en.png" width="32%" alt="Vesper Rosé"> <img src="docs/readme/vesper-lame-en.png" width="32%" alt="Vesper Lame"></p>
+
+Pick **Orbit**, **Séraphine Satin**, **Vesper Rosé** or **Vesper Lame** during setup or under **Settings → Appearance**. Scroll on any theme. Drag vertically on Vesper Rosé or toward the left on Vesper Lame to increase suppression.
 
 <p align="center">In Discord, OBS or your game, select <strong>MicFilter (MicFilter)</strong> as the input device.</p>
 
@@ -32,6 +36,8 @@ MicFilter runs locally on your CPU. No account or dedicated GPU required.</p>
 4. Check your voice app’s input before joining a call. Windows may automatically switch your default microphone to MicFilter.
 
 ## Good to know
+
+**Updates.** On 1.6.x or earlier, quit MicFilter from the tray and run this installer once. Starting with 1.7.0, installed copies check GitHub at launch, verify the signed manifest and installer hash, install the update and reopen. The microphone briefly disconnects during restart. Windows startup stays silent. Turn off **Automatic updates** in Settings to skip network checks. Your audio stays on your PC.
 
 <details>
 <summary><strong>What does the dial show?</strong></summary>

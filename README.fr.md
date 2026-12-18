@@ -5,8 +5,8 @@
 <p align="center"><strong>Atténuez les bruits de clavier et de ventilation pendant vos appels, vos parties et vos streams.</strong><br>
 MicFilter traite le son sur votre processeur, sans compte ni carte graphique dédiée.</p>
 
-<p align="center"><a href="https://github.com/smehk/MicFilter/releases/download/v1.6.1/MicFilter-Setup.exe"><img src="docs/readme/setup-fr.svg" width="338" alt="Télécharger pour Windows x64"></a><br>
-<sub><a href="https://github.com/smehk/MicFilter/releases/tag/v1.6.1">Préversion 1.6.1</a> · Windows x64 · 76,8 Mo · 7 langues · Pilote USB inclus</sub></p>
+<p align="center"><a href="https://github.com/smehk/MicFilter/releases/download/v1.7.0/MicFilter-Setup.exe"><img src="docs/readme/setup-fr.svg" width="338" alt="Télécharger pour Windows x64"></a><br>
+<sub><a href="https://github.com/smehk/MicFilter/releases/tag/v1.7.0">Préversion 1.7.0</a> · Windows x64 · 4 apparences · 7 langues · Pilote USB inclus</sub></p>
 
 <p align="center"><img src="docs/readme/signal.svg" width="960" alt="Microphone → MicFilter → Discord, OBS ou un jeu"></p>
 
@@ -16,6 +16,10 @@ MicFilter traite le son sur votre processeur, sans compte ni carte graphique dé
 <td width="50%" align="center"><img src="docs/apercus/settings-fr.png" width="410" alt="Paramètres avec les boutons Parler 5 s, Avant et Après"><br><strong>Écoutez la différence</strong><br><sub>Comparez les mêmes cinq secondes avec et sans filtre.</sub></td>
 </tr>
 </table>
+
+<p align="center"><img src="docs/readme/seraphine.png" width="32%" alt="Séraphine Satin"> <img src="docs/readme/vesper-rose.png" width="32%" alt="Vesper Rosé"> <img src="docs/readme/vesper-lame.png" width="32%" alt="Vesper Lame"></p>
+
+Choisissez **Orbit**, **Séraphine Satin**, **Vesper Rosé** ou **Vesper Lame** à l’installation ou dans **Paramètres → Apparence**. Utilisez la molette sur tous les thèmes. Sur Vesper Rosé, faites glisser le niveau verticalement. Sur Vesper Lame, déplacez-vous vers la gauche pour renforcer le filtre.
 
 <p align="center">Dans Discord, OBS ou votre jeu, sélectionnez <strong>MicFilter (MicFilter)</strong> comme entrée audio.</p>
 
@@ -32,6 +36,8 @@ MicFilter traite le son sur votre processeur, sans compte ni carte graphique dé
 4. Vérifiez l’entrée de votre application vocale avant de rejoindre un appel. Windows peut sélectionner automatiquement le micro virtuel par défaut.
 
 ## Bon à savoir
+
+**Mises à jour.** Si vous utilisez la version 1.6.x ou une version antérieure, quittez MicFilter depuis la zone de notification et lancez cet installeur une fois. À partir de la version 1.7.0, MicFilter consulte GitHub au lancement. Il vérifie la signature du manifeste et l’empreinte du téléchargement, installe la mise à jour puis redémarre l’application. Cette opération interrompt brièvement le micro. Le démarrage avec Windows reste silencieux. Vous pouvez désactiver **Mises à jour automatiques** dans les paramètres. Le son reste sur votre PC.
 
 <details>
 <summary><strong>Que montre le cadran ?</strong></summary>

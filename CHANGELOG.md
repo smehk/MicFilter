@@ -1,5 +1,12 @@
 # Historique
 
+## 1.7.0 · Apparences et mises à jour
+
+- Orbit, Séraphine Satin, Vesper Rosé et Vesper Lame dans l’installeur et dans les paramètres. Le thème est mémorisé pour chaque compte Windows.
+- Vérification à chaque lancement de la version installée, désactivable dans les paramètres. Les versions antérieures nécessitent une dernière installation manuelle.
+- Téléchargement en arrière-plan, manifeste signé RSA-PSS, contrôle SHA-256, installation et relance automatique. Le micro virtuel est brièvement déconnecté pendant la relance. Aucun ajout de pilote en mode automatique.
+- Aucun changement du traitement audio depuis la 1.6.1.
+
 ## 1.6.1 · Réduction renforcée
 
 - Atténuation supplémentaire des résidus déjà réduits par RNNoise, jusqu’à 15 % d’amplitude à 100 %. Progression sur les cinq paliers actifs et signal brut inchangé à 0 %.

@@ -47,8 +47,14 @@ partial class Host
     {
         ApplicationConfiguration.Initialize();
         using var mouseOnly = new MouseOnly();
-        previewing = args.Length > 0 && args[0] is "--preview" or "test";
+        previewing = args.Length > 0 && args[0] is "--preview" or "test" or "--bench-ui";
         if (!previewing) LoadLanguage();
+        if (args.Length > 0 && args[0] == "--bench-ui")
+        {
+            using var form = new Panel4();
+            form.BenchUi(Array.IndexOf(args,"--regenerate")>=0);
+            return;
+        }
         if (args.Length > 0 && args[0] == "--preview")
         {
             mic = "Microphone (USB)"; status = "Actif";
@@ -105,6 +111,8 @@ partial class Host
         }
         if (first && Auto(true)) Save();
         void Listen() { Open(); win.Preferences(true); }
+        UpdateWindow progress = null;
+        bool installing = false, restartHidden = silent;
         ConfigureMenu(menu, Open, Exit, Auto, Listen);
         tray.ContextMenuStrip = menu;
         tray.MouseClick += (_, e) =>
@@ -140,6 +148,27 @@ partial class Host
         worker.Start();
         try
         {
+            if (!diagnostic) Updates.Start(() => Post(() =>
+            {
+                if (!Updates.Enabled) return;
+                restartHidden = win?.PanelVisible != true;
+                installing = true;
+                Exit();
+            }), percent => Post(() =>
+            {
+                if (percent < 0 || win?.PanelVisible != true)
+                {
+                    progress?.Dispose();
+                    progress = null;
+                    return;
+                }
+                if (progress == null || progress.IsDisposed)
+                {
+                    progress = new UpdateWindow();
+                    progress.Show(win);
+                }
+                progress.Report(percent);
+            }));
             if (!silent) Open();
             Application.Run();
         }
@@ -155,7 +184,14 @@ partial class Host
             Save();
             worker.Join(3000);
 
+            progress?.Dispose();
             win?.Dispose();
+        }
+        // Hand off only after verification, UI disposal and audio shutdown.
+        if (installing && !diagnostic && !worker.IsAlive)
+        {
+            single.Dispose();
+            Updates.InstallReady(restartHidden,language);
         }
     }
 }

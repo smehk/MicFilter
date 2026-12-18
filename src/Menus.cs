@@ -84,7 +84,7 @@ partial class Host
     class Row : ToolStripMenuItem
     {
         readonly int kind;
-        public bool IsChoice => kind is 0 or 5;
+        public bool IsChoice => kind is 0 or 5 or 6;
         public void Fit(float scale)
         {
             Size = new Size((int)Math.Round((kind == 0 ? 350 : kind == 5 ? 184 : 258) * scale), (int)Math.Round(40 * scale));
@@ -119,6 +119,11 @@ partial class Host
             {
                 DrawMicrophone(g, color);
                 if (Checked) g.DrawLines(pen, new[] { new Point(width - 28, 20), new Point(width - 24, 24), new Point(width - 16, 15) });
+            }
+            else if (kind == 6)
+            {
+                g.DrawEllipse(pen, 12, 12, 16, 16);
+                if (Checked) g.FillEllipse(Brushes.White,16,16,8,8);
             }
             else if (kind == 4)
             {
@@ -165,7 +170,7 @@ partial class Host
             if (!ready && list.Items.Count == 0) list.AddRow(L(37), 0, null).Enabled = false;
             foreach (ToolStripItem item in list.Items) if (item is Row r && r.Tag is string id) r.Checked = id == source;
             dismissal = null;
-            list.Show(this, Physical(386, 161), ToolStripDropDownDirection.BelowLeft);
+            list.Show(this, Physical(select.Right, select.Bottom+5), ToolStripDropDownDirection.BelowLeft);
             Scan();
         }
         async void Scan()

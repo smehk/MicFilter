@@ -6,22 +6,108 @@ partial class Host
 {
     partial class Panel4
     {
+        static readonly string[] PreviewIds = ["orbit", "seraphine", "vesper-rose", "vesper-lame"];
+        void FitPreview(int index)
+        {
+            ApplySkin(index);
+            Fit();
+            var expected = index == 0 ? new Size(410,275) : new Size(510,378);
+            if (ClientSize != expected || !ClientRectangle.Contains(Controls[0].Bounds))
+                throw new InvalidOperationException($"Skin layout {PreviewIds[index]} {ClientSize} {Controls[0].Bounds}");
+        }
+        void DrawPreview(Bitmap bmp)
+        {
+            DrawToBitmap(bmp, ClientRectangle);
+            // A hidden parent skips child controls during WM_PRINT.
+            Controls[0].DrawToBitmap(bmp, Controls[0].Bounds);
+        }
         public void RenderSkin()
         {
             _ = Handle;
-            Fit();
-            using var bmp = new Bitmap(410,275,System.Drawing.Imaging.PixelFormat.Format24bppRgb);
-            foreach (string code in Labels.Keys)
+            level = 80;
+            for (int index = 0; index < PreviewIds.Length; index++)
             {
-                Translate(code);
-                mic = L(29) + " (USB)";
-                DrawToBitmap(bmp, ClientRectangle);
-                // A hidden parent skips child controls during WM_PRINT.
-                Controls[0].DrawToBitmap(bmp, Controls[0].Bounds);
-                var name = code == "fr" ? "default" : code;
-                using var stream = File.Create($"skin-{name}.bmp");
-                bmp.Save(stream,System.Drawing.Imaging.ImageFormat.Bmp);
+                FitPreview(index);
+                ((Slider)Controls[0]).AnimateToLevel();
+                using var bmp = new Bitmap(Width, Height, System.Drawing.Imaging.PixelFormat.Format24bppRgb);
+                foreach (string code in Labels.Keys)
+                {
+                    Translate(code);
+                    mic = L(29) + " (USB)";
+                    DrawPreview(bmp);
+                    var name = index == 0 ? (code == "fr" ? "default" : code)
+                        : PreviewIds[index] + (code == "fr" ? "" : "-" + code);
+                    using var stream = File.Create($"skin-{name}.bmp");
+                    bmp.Save(stream, System.Drawing.Imaging.ImageFormat.Bmp);
+                }
             }
+        }
+        public void BenchUi(bool regenerate)
+        {
+            using var log = new StreamWriter("bench-ui.txt");
+            _ = Handle;
+            var dial = (Slider)Controls[0];
+            for (int index=0; index<4; index++)
+            {
+                var timer = System.Diagnostics.Stopwatch.StartNew();
+                FitPreview(index);
+                if (index>0) art.RebuildFrames = regenerate;
+                using var bmp = new Bitmap(dial.Width,dial.Height);
+                void Paint(int n)
+                {
+                    level = n*20;
+                    dial.Settle();
+                    dial.DrawToBitmap(bmp,dial.ClientRectangle);
+                }
+                Paint(4);
+                double first = timer.Elapsed.TotalMilliseconds;
+                for (int n=0; n<6; n++)
+                {
+                    Paint(n);
+                    bmp.Save($"check-{index}-{n}.png");
+                    if(index>0 && regenerate) art.Frame(n*20,dial.Size).Save($"{ThemeIds[index]}-{n*20}-96.png",System.Drawing.Imaging.ImageFormat.Png);
+                }
+                double[] times = new double[60];
+                for(int i=0;i<times.Length;i++)
+                {
+                    timer.Restart();
+                    Paint(i%6);
+                    times[i]=timer.Elapsed.TotalMilliseconds;
+                }
+                Array.Sort(times);
+                timer.Restart();
+                for(int i=0;i<60;i++) Paint(4);
+                log.WriteLine($"{PreviewIds[index]} first={first:F2} median={times[30]:F2} p95={times[56]:F2} redraw={timer.Elapsed.TotalMilliseconds/60:F2} ms");
+            }
+        }
+        void AuditSkins(Slider slider)
+        {
+            var original = level;
+            var hashes = new System.Collections.Generic.HashSet<string>();
+            for (int index = 1; index < PreviewIds.Length; index++)
+            {
+                FitPreview(index);
+                using var bmp = new Bitmap(Width, Height);
+                for (int value = 0; value <= 100; value += 20)
+                {
+                    slider.AuditClick(index,value);
+                    if (level != value) throw new Exception($"Theme click {index}: {value} => {level}");
+                    slider.AnimateToLevel();
+                    FinishTransition();
+                    DrawPreview(bmp);
+                    using var bytes = new MemoryStream();
+                    bmp.Save(bytes, System.Drawing.Imaging.ImageFormat.Bmp);
+                    bytes.Position = 0;
+                    if (!hashes.Add(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes))))
+                        throw new Exception($"Duplicate skin render {PreviewIds[index]} {value}");
+                }
+                bmp.Save(PreviewIds[index]+".png");
+            }
+            level = original;
+            FitPreview(0);
+            slider.AnimateToLevel();
+            FinishTransition();
+            Console.WriteLine("18 distinct theme renders and return to Orbit OK");
         }
         void Press(int x, int y)
         {
@@ -142,6 +228,17 @@ partial class Host
             }
             CheckMouseOnly(this);
             CheckMouseOnly(slider);
+            AuditSkins(slider);
+            for (int i=1; i<=4; i++)
+            {
+                Preferences(true);
+                Press(260,180);
+                if (!languages.Visible || languages.Items.Count != 4) throw new Exception("Theme menu");
+                languages.Items[i%4].PerformClick();
+                Application.DoEvents();
+                if (skin != i%4 || preferences || !slider.Visible) throw new Exception("Theme selection");
+            }
+            Console.WriteLine("Live switching from Settings across four themes OK");
             slider.AuditSlider();
             AuditFeedback(slider);
             FinishTransition();
@@ -156,6 +253,11 @@ partial class Host
                 using var capture = new Bitmap(Width,Height);
                 DrawToBitmap(capture,ClientRectangle);
                 capture.Save("settings-"+code+".png");
+                using var update = new UpdateWindow();
+                update.Report(63);
+                using var shot = new Bitmap(update.Width,update.Height);
+                update.DrawToBitmap(shot, update.ClientRectangle);
+                shot.Save("update-"+code+".png");
             }
             Translate("fr");
             Press(294,32);
@@ -207,7 +309,7 @@ partial class Host
             WndProc(ref msg); ExpectMinimized();
             msg = Message.Create(Handle, 0x112, 0xf120, 0);
             WndProc(ref msg); Expect(true);
-            Press(294,32); Press(330,32); ExpectMinimized(); RestorePanel(); Expect(true);
+            Press(294,32); start = Bounds; Press(330,32); ExpectMinimized(); RestorePanel(); Expect(true);
             if (!preferences) throw new Exception("Settings lost on restore");
             Press(294,32);
             Console.WriteLine("Taskbar, minimize button, restore, tray and settings OK");

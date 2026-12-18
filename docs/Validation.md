@@ -1,3 +1,23 @@
+# Validation 1.7.0
+
+- Windows x64, signaux simulés et interface native. Les six clics de chaque nouveau thème produisent les valeurs attendues. Les 18 rendus sont distincts. La sélection des quatre apparences depuis les paramètres et le retour à Orbit ont réussi. Les contrôles incluent les sept langues, 20 cycles du sélecteur, 300 masquages, la réduction dans la barre des tâches et la restauration des paramètres après réduction.
+- Banc DSP hors ligne sur 60 s de données synthétiques, 1 440 échantillons de retard brut, reprise du filtrage sans perte ni répétition et aucune allocation gérée détectée dans la boucle mesurée.
+- Les captures de progression utilisent un téléchargement simulé à 63 %. Une signature ou un paquet modifié doit échouer à la vérification. La première migration depuis 1.6.x passe par l’installeur.
+- Pas de nouvelle qualification sur machine vierge, en appel ou avec microphone physique pour cette édition.
+
+## Rendu des cadrans à 96 ppp
+
+Banc Windows hors ligne `MicFilter.exe --bench-ui` depuis un dossier temporaire vide. Pour chaque thème, 60 changements de palier après un passage sur les six valeurs. Médianes en millisecondes de DrawToBitmap et mise à jour du niveau, sans capture micro ni présentation à l’écran. Les charges système peuvent varier entre les passages.
+
+| Cadran | Avant | Après | Premier rendu après |
+| --- | ---: | ---: | ---: |
+| Orbit | 1,27 | 1,42 | 13,63 |
+| Séraphine Satin | 40,47 | 1,34 | 25,22 |
+| Vesper Rosé | 35,59 | 1,55 | 16,73 |
+| Vesper Lame | 27,00 | 1,52 | 16,35 |
+
+Les 24 PNG des cadrans ont conservé la même empreinte SHA-256. Ces temps ne représentent ni la latence audio ni le délai de lancement complet. Les autres échelles utilisent les originaux en double définition. Pour régénérer les décors optimisés après une retouche, exécuter `MicFilter.exe --bench-ui --regenerate` dans un dossier temporaire vide et recopier uniquement les 18 fichiers *-96.png dans assets/themes avant recompilation.
+
 # Validation du 16 décembre 2026
 
 **Édition 1.1.2 pour utilisateurs de VB-CABLE.** Windows 11 Professionnel x64, 12 processeurs logiques. Installeur local non signé de 72 873 324 octets, soit 38,3 % de moins que les 118 047 923 octets de Partage. SHA-256 DC6F8C327C1922F581C38654336B01B346A06E20D1A2DA9981E4DF89E938C645.
