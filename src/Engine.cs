@@ -52,10 +52,14 @@ unsafe partial class Host
     {
         readonly float[] dryDelay = new float[AlignmentSamples];
         int dryHead, warmup;
+        float attenuation;
+        readonly bool enhance;
+        public bool Enhanced => enhance;
         readonly Adaptive adaptive;
         public Pipe() : this(Environment.GetEnvironmentVariable("RNNOISE_ADAPTIVE") == "1") { }
-        public Pipe(bool enableAdaptive)
+        public Pipe(bool enableAdaptive, bool enhanceResidual = true)
         {
+            enhance = enhanceResidual && !legacyDsp && Environment.GetEnvironmentVariable("MICFILTER_DSP_160") != "1";
             if (enableAdaptive && !legacyDsp) adaptive = new Adaptive();
         }
         float[] x = new float[8192], y = new float[8192], z = new float[8192];
@@ -97,6 +101,7 @@ unsafe partial class Host
                     // Keep only the raw signal path. No denoiser or VAD callbacks.
                     if (applied != 0) { applied = 0; Param(3, 0); }
                     warmup = AlignmentSamples;
+                    attenuation = 0;
                 }
                 for (int offset = 0; offset < n;)
                 {
@@ -120,6 +125,7 @@ unsafe partial class Host
                         ReadDry(offset, count);
                         warmup -= count;
                     }
+                    else if (enhance) ReduceResidual(offset, count);
                     else RememberDry(offset, count);
                     offset += count;
                 }
@@ -140,6 +146,41 @@ unsafe partial class Host
                 y[i] = dryDelay[dryHead];
                 dryDelay[dryHead] = x[i];
                 if (++dryHead == AlignmentSamples) dryHead = 0;
+            }
+        }
+
+        // Werman mixes the aligned dry and denoised signals. Estimate the
+        // denoised energy without dividing by the mix during a fade-in.
+        void ReduceResidual(int start, int count)
+        {
+            float mix = applied * .01f;
+            while (count > 0)
+            {
+                int part = Math.Min(96, Math.Min(count, AlignmentSamples - dryHead));
+                double rawPower = 0, filteredPower = 0;
+                for (int i = 0; i < part; i++)
+                {
+                    float dry = dryDelay[dryHead + i];
+                    float filtered = y[start + i] - (1 - mix) * dry;
+                    rawPower += dry * dry;
+                    filteredPower += filtered * filtered;
+                    dryDelay[dryHead + i] = x[start + i];
+                }
+                // Only reinforce suppression where RNNoise already removed most
+                // of the signal. Recover in 2 ms, ease into reduction over 10 ms.
+                double reference = rawPower * mix * mix;
+                float confidence = reference > 1e-14 && double.IsFinite(filteredPower)
+                    ? (float)Math.Clamp((.45 - filteredPower / reference) / .25, 0, 1) : 0;
+                float target = .15f * mix * confidence;
+                float step = Math.Clamp((target - attenuation) / part, -.15f / 96, .15f / 480);
+                for (int i = 0; i < part; i++)
+                {
+                    attenuation += step;
+                    y[start + i] *= 1 - attenuation;
+                }
+                dryHead = (dryHead + part) % AlignmentSamples;
+                start += part;
+                count -= part;
             }
         }
 
@@ -188,6 +229,7 @@ unsafe partial class Host
         LevelMeter.Enable(false);
         double rms = Math.Sqrt(sum / 24000);
         Console.WriteLine("RMS " + rms);
-        if (Math.Abs(rms - (1 - level / 100d) * .05 / Math.Sqrt(12)) > .0003) throw new Exception("Mix VST");
+        double residual = pipe.Enhanced ? 1 - .15 * level / 100d : 1;
+        if (Math.Abs(rms - residual * (1 - level / 100d) * .05 / Math.Sqrt(12)) > .0003) throw new Exception("Mix VST");
     }
 }

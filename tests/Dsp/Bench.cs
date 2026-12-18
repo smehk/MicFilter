@@ -8,6 +8,7 @@ internal static class Bench
     {
         if (args.Length == 1 && args[0] == "--devices") Host.CompareDevices();
         else if (args.Length == 2 && args[0] == "--compare") Host.CompareAdaptive(args[1]);
+        else if (args.Length == 1 && args[0] == "--residual") Host.CompareResidual();
         else Host.Benchmark();
     }
 }

@@ -1,6 +1,6 @@
 #define Exe "MicFilter.exe"
 #define AppName GetStringFileInfo("..\builds\publish\MicFilter.exe", "ProductName")
-#define Version "1.6.0"
+#define Version "1.6.1"
 #define ControllerHash GetSHA256OfFile("..\builds\Controller.exe")
 [Setup]
 AppId=RNNoise4

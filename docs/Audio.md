@@ -1,4 +1,10 @@
-# Chaîne audio de MicFilter 1.3.0
+# Chaîne audio de MicFilter 1.6.1
+
+## Renfort progressif
+
+Le moteur compare l’énergie de la sortie filtrée à celle du son brut aligné par fenêtres de 96 échantillons maximum. Il soustrait la part brute du mélange pour estimer la sortie RNNoise pondérée. Quand le rapport des énergies passe de 45 % à 20 %, le renfort augmente linéairement jusqu’à son plafond. Celui-ci vaut 3, 6, 9, 12 et 15 % de l’amplitude résiduelle aux réglages 20, 40, 60, 80 et 100 %. La transition sur toute la plage prend 10 ms à l’atténuation et 2 ms au retour, sans ajouter de tampon. Aucun changement du seuil VAD. Définir la variable de processus `MICFILTER_DSP_160=1` avant le lancement pour retrouver le traitement 1.6.0.
+
+Essai Windows hors ligne avec `dotnet run --project tests/Dsp -c Release -- --residual`. Voix synthétique SAPI, ventilateur simulé, comparaison sur le même signal de 20 à 170 ms après la phrase. À 100 %, le niveau RMS résiduel baisse de 13,85 % après la phrase normale et de 15 % après la phrase à −20 dB. Sur les premières 50 ms de la phrase faible, le RMS baisse de 1,73 % à 100 %. Aucune trame de parole de 10 ms supplémentaire entièrement muette sur ces deux essais. Ces résultats dépendent de la voix installée et ne mesurent ni l’intelligibilité ni les bruits réels du clavier.
 
 ## Signal transmis
 

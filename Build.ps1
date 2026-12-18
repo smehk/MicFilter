@@ -139,7 +139,7 @@ try {
     New-SourceBundle
     & $Compiler -q installer/Setup.iss
     if($LASTEXITCODE){throw 'Compilation Inno Setup'}
-    Get-FileHash releases/MicFilter-1.6.0-direct/MicFilter-Setup.exe
+    Get-FileHash releases/MicFilter-1.6.1-direct/MicFilter-Setup.exe
 } finally {
     try { if($cleanStage){Remove-GeneratedTree $stage} } finally { Pop-Location }
 }

@@ -1,5 +1,10 @@
 # Historique
 
+## 1.6.1 · Réduction renforcée
+
+- Atténuation supplémentaire des résidus déjà réduits par RNNoise, jusqu’à 15 % d’amplitude à 100 %. Progression sur les cinq paliers actifs et signal brut inchangé à 0 %.
+- Comparatif reproductible sur voix et ventilateur synthétiques dans [la documentation audio](docs/Audio.md). Le pilote et l’interface restent identiques à la version 1.6.0.
+
 ## 1.6.0 · Première préversion publique
 
 - MicFilter-Setup.exe contient les prérequis audio, le runtime et les six fichiers vérifiés du pilote USB x64, avec leur licence.
