@@ -6,12 +6,12 @@ partial class Host
 {
     partial class Panel4
     {
-        static readonly string[] PreviewIds = ["orbit", "seraphine", "vesper-rose", "vesper-lame"];
+        static readonly string[] PreviewIds = ThemeIds;
         void FitPreview(int index)
         {
             ApplySkin(index);
             Fit();
-            var expected = index == 0 ? new Size(410,275) : new Size(510,378);
+            var expected = index == 0 ? new Size(410,275) : new Size(510,index >= 4 ? 526 : 378);
             if (ClientSize != expected || !ClientRectangle.Contains(Controls[0].Bounds))
                 throw new InvalidOperationException($"Skin layout {PreviewIds[index]} {ClientSize} {Controls[0].Bounds}");
         }
@@ -52,7 +52,7 @@ partial class Host
             var slider = (Slider)Controls[0];
             int[] levels = {20,80,40,100,0,60};
             using var log = new StreamWriter("timing.txt");
-            for(int i=1;i<=3;i++)
+            for(int i=1;i<PreviewIds.Length;i++)
             {
                 FitPreview(i);
                 using var bmp = new Bitmap(Width,Height);
@@ -75,7 +75,7 @@ partial class Host
             using var log = new StreamWriter("bench-ui.txt");
             _ = Handle;
             var dial = (Slider)Controls[0];
-            for (int index=0; index<4; index++)
+            for (int index=0; index<PreviewIds.Length; index++)
             {
                 var timer = System.Diagnostics.Stopwatch.StartNew();
                 FitPreview(index);
@@ -93,7 +93,7 @@ partial class Host
                 {
                     Paint(n);
                     bmp.Save($"check-{index}-{n}.png");
-                    if(index>0 && regenerate) art.Frame(n*20,dial.Size).Save($"{ThemeIds[index]}-{n*20}-96.png",System.Drawing.Imaging.ImageFormat.Png);
+                    if(index is >0 and <4 && regenerate) art.Frame(n*20,dial.Size).Save($"{ThemeIds[index]}-{n*20}-96.png",System.Drawing.Imaging.ImageFormat.Png);
                 }
                 double[] times = new double[60];
                 for(int i=0;i<times.Length;i++)
@@ -130,12 +130,22 @@ partial class Host
                         throw new Exception($"Duplicate skin render {PreviewIds[index]} {value}");
                 }
                 bmp.Save(PreviewIds[index]+".png");
+                var handle = Handle;
+                int forms = Application.OpenForms.Count;
+                ReportUpdate(63);
+                if (slider.Visible || voice.Visible || Handle != handle || Application.OpenForms.Count != forms)
+                    throw new Exception("Update must stay inside MicFilter");
+                DrawToBitmap(bmp,ClientRectangle);
+                bmp.Save("update-"+PreviewIds[index]+".png");
+                ReportUpdate(100);
+                ReportUpdate(-1);
+                if (!slider.Visible || level != 100) throw new Exception("Update recovery");
             }
             level = original;
             FitPreview(0);
             slider.AnimateToLevel();
             FinishTransition();
-            Console.WriteLine("18 distinct theme renders and return to Orbit OK");
+            Console.WriteLine("30 distinct theme renders and return to Orbit OK");
         }
         void Press(int x, int y)
         {
@@ -176,7 +186,7 @@ partial class Host
                 Pick();
                 WaitForEnd("Picker", () => list.IsAnimating);
                 list.Close();
-                for(int index=1;index<=3;index++)
+                for(int index=1;index<PreviewIds.Length;index++)
                 {
                     ApplySkin(index);
                     SyncFeedback();
@@ -276,16 +286,16 @@ partial class Host
             CheckMouseOnly(this);
             CheckMouseOnly(slider);
             AuditSkins(slider);
-            for (int i=1; i<=4; i++)
+            for (int i=1; i<=PreviewIds.Length; i++)
             {
                 Preferences(true);
                 Press(260,180);
-                if (!languages.Visible || languages.Items.Count != 4) throw new Exception("Theme menu");
-                languages.Items[i%4].PerformClick();
+                if (!languages.Visible || languages.Items.Count != PreviewIds.Length) throw new Exception("Theme menu");
+                languages.Items[i%PreviewIds.Length].PerformClick();
                 Application.DoEvents();
-                if (skin != i%4 || preferences || !slider.Visible) throw new Exception("Theme selection");
+                if (skin != i%PreviewIds.Length || preferences || !slider.Visible) throw new Exception("Theme selection");
             }
-            Console.WriteLine("Live switching from Settings across four themes OK");
+            Console.WriteLine("Live switching from Settings across six themes OK");
             slider.AuditSlider();
             AuditFeedback(slider);
             FinishTransition();
@@ -300,11 +310,11 @@ partial class Host
                 using var capture = new Bitmap(Width,Height);
                 DrawToBitmap(capture,ClientRectangle);
                 capture.Save("settings-"+code+".png");
-                using var update = new UpdateWindow();
-                update.Report(63);
-                using var shot = new Bitmap(update.Width,update.Height);
-                update.DrawToBitmap(shot, update.ClientRectangle);
+                ReportUpdate(63);
+                using var shot = new Bitmap(Width,Height);
+                DrawToBitmap(shot,ClientRectangle);
                 shot.Save("update-"+code+".png");
+                ReportUpdate(-1);
             }
             Translate("fr");
             Press(294,32);

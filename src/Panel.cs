@@ -66,7 +66,7 @@ partial class Host
         bool startup;
         void SyncFeedback()
         {
-            bool run=PanelVisible && !previewing;
+            bool run=PanelVisible && !previewing && updatePercent < 0;
             LevelMeter.Enable(run && !preferences);
             ((Slider)Controls[0]).ResetMeter();
             SceneTick((Slider)Controls[0]);
@@ -90,16 +90,17 @@ partial class Host
         void Fit()
         {
             bool wide = skin != 0 && !preferences;
-            Size = wide ? new Size(Px(510),Px(378)) : new Size(Px(410),Px(preferences ? 358 : 275));
+            int extra = skin >= 4 ? 148 : 0;
+            Size = wide ? new Size(Px(510),Px(378+extra)) : new Size(Px(410),Px(preferences ? 358 : 275));
             gear.X = wide ? 376 : 276;
             minimize.X = wide ? 412 : 312;
             close.X = wide ? 448 : 348;
-            select = wide ? new(40,306,278,42) : new(206,114,180,42);
-            raw = wide ? new(332,306,138,42) : new(206,172,180,42);
+            select = wide ? new(40,306+extra,278,42) : new(206,114,180,42);
+            raw = wide ? new(332,306+extra,138,42) : new(206,172,180,42);
             BackColor = wide ? art.Background : Graphite;
             Controls[0].BackColor = BackColor;
             voice.Bounds = R(24,244+slide,360,102);
-            Controls[0].Bounds = wide ? R(0,60,510,238) : R(14,74+slide,180,168);
+            Controls[0].Bounds = wide ? R(0,60,510,238+extra) : R(14,74+slide,180,168);
             Invalidate(true);
         }
         protected override void OnDpiChanged(DpiChangedEventArgs e)
@@ -148,6 +149,7 @@ partial class Host
 
         public void Preferences(bool open)
         {
+            if (updatePercent >= 0 && open) return;
             if (list.Visible) list.Close();
             languages.Close();
             bool changed = preferences != open;
@@ -155,7 +157,7 @@ partial class Host
             if (open) { startup = previewing || Auto(); autoUpdate = previewing || Updates.Enabled; }
             Fit();
             if (Visible) KeepVisible();
-            Controls[0].Visible = !open;
+            Controls[0].Visible = !open && updatePercent < 0;
             voice.Visible = open;
             SyncFeedback();
             if (open) voice.Focus(); else Controls[0].Focus();
@@ -206,6 +208,7 @@ partial class Host
             var p = Logical(point);
             if (close.Contains(p)) return 3;
             if (minimize.Contains(p)) return 7;
+            if (updatePercent >= 0) return 0;
             if (gear.Contains(p)) return 2;
             p.Y -= slide;
             if (preferences) return appearance.Contains(p) ? 8 : updates.Contains(p) ? 9 : locale.Contains(p) ? 5 : boot.Contains(p) ? 6 : 0;
@@ -215,7 +218,7 @@ partial class Host
         {
             if (!followPointer) return;
             var pos = Logical(point);
-            if (!preferences && skin != 0) pos.Offset(skin==1 ? -43 : -19,-14);
+            if (!preferences && skin != 0) pos.Offset(skin is 1 or 5 ? -43 : -19,-14);
             var (a,b) = Direction(pos);
             if (a == gazeX && b == gazeY) return;
             static float Approach(float from, float to) => Math.Abs(to-from) < .02f ? to : from + (to-from)*.45f;
@@ -311,6 +314,7 @@ partial class Host
             void Label(string text,Rectangle rect,int size,Color color,bool center=false,bool bold=false,bool geometric=false)
                 => OrbitText(g,text,rect,size*ScaleFactor,color,center,bold,geometric);
 
+            if (updatePercent >= 0) { PaintUpdate(g); return; }
             if (!preferences && skin != 0) { PaintTheme(g); return; }
             Pixel.Logo(g,R(24,15,28,35),gazeX,gazeY);
             Label(preferences?L(2):Brand.Name,R(62,14,preferences?210:111,37),20,ivory,false,true,true);

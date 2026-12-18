@@ -5,16 +5,16 @@
 <p align="center"><strong>Atténuez les bruits de clavier et de ventilation pendant vos appels, vos parties et vos streams.</strong><br>
 MicFilter traite le son sur votre processeur, sans compte ni carte graphique dédiée.</p>
 
-<p align="center"><a href="https://github.com/smehk/MicFilter/releases/download/v1.7.1/MicFilter-Setup.exe"><img src="docs/readme/setup-fr.svg" width="338" alt="Télécharger pour Windows x64"></a><br>
-<sub><a href="https://github.com/smehk/MicFilter/releases/tag/v1.7.1">Préversion 1.7.1</a> · Windows x64 · 4 apparences · 7 langues · Pilote USB inclus</sub></p>
+<p align="center"><a href="https://github.com/smehk/MicFilter/releases/download/v1.8.0/MicFilter-Setup.exe"><img src="docs/readme/setup-fr.svg" width="338" alt="Télécharger pour Windows x64"></a><br>
+<sub><a href="https://github.com/smehk/MicFilter/releases/tag/v1.8.0">Préversion 1.8.0</a> · Windows x64 · 6 apparences · 7 langues · Pilote USB inclus</sub></p>
 
 <p align="center"><img src="docs/readme/signal.svg" width="960" alt="Microphone → MicFilter → Discord, OBS ou un jeu"></p>
 
 <p align="center">Dans Discord, OBS ou votre jeu, choisissez <strong>MicFilter (MicFilter)</strong> comme microphone.</p>
 
-## Quatre thèmes dans un seul installeur
+## Six thèmes dans un seul installeur
 
-Choisissez un thème à l’installation ou changez-en à tout moment dans **Paramètres → Apparence**. Les quatre utilisent le même moteur audio. Vous conservez votre micro et votre niveau de réduction du bruit.
+Choisissez un thème à l’installation ou changez-en à tout moment dans **Paramètres → Apparence**. Les six utilisent le même moteur audio. Vous conservez votre micro et votre niveau de réduction du bruit.
 
 <table align="center">
 <tr>
@@ -24,21 +24,33 @@ Choisissez un thème à l’installation ou changez-en à tout moment dans **Par
 <sub>Cliquez sur une graduation ou tournez le cadran.</sub>
 </td>
 <td width="50%" align="center" valign="middle">
-<strong>Séraphine Satin</strong><br>
-<img src="docs/readme/seraphine.png" width="410" alt="Anneau rose entouré d’ailes blanches"><br>
-<sub>Faites glisser le petit nœud le long de l’anneau.</sub>
-</td>
-</tr>
-<tr>
-<td width="50%" align="center" valign="middle">
 <strong>Vesper Rosé</strong><br>
 <img src="docs/readme/vesper-rose.png" width="410" alt="Jauge circulaire rouge sur fond noir"><br>
 <sub>Glissez vers le haut pour renforcer le filtre.</sub>
 </td>
+</tr>
+<tr>
 <td width="50%" align="center" valign="middle">
 <strong>Vesper Lame</strong><br>
 <img src="docs/readme/vesper-lame.png" width="410" alt="Lame graduée de 100 à 0 %"><br>
 <sub>Glissez vers la gauche pour renforcer le filtre.</sub>
+</td>
+<td width="50%" align="center" valign="middle">
+<strong>Vesper Déchue</strong><br>
+<img src="docs/readme/vesper-dechue.png" width="410" alt="Vesper Déchue"><br>
+<sub>Glissez vers le haut pour renforcer le filtre.</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="middle">
+<strong>Séraphine Satin</strong><br>
+<img src="docs/readme/seraphine.png" width="410" alt="Anneau rose entouré d’ailes blanches"><br>
+<sub>Faites glisser le petit nœud le long de l’anneau.</sub>
+</td>
+<td width="50%" align="center" valign="middle">
+<strong>Séraphine Lame</strong><br>
+<img src="docs/readme/seraphine-lame.png" width="410" alt="Séraphine Lame"><br>
+<sub>Glissez vers le haut pour renforcer le filtre.</sub>
 </td>
 </tr>
 </table>
@@ -73,7 +85,7 @@ Lancez **MicFilter-Setup.exe**, puis choisissez votre langue et votre thème. Si
 
 ## Bon à savoir
 
-**Mises à jour.** Si vous utilisez la version 1.6.x ou une version antérieure, quittez MicFilter depuis la zone de notification et lancez cet installeur une fois. À partir de la version 1.7.0, MicFilter consulte GitHub au lancement. Il vérifie la signature du manifeste et l’empreinte du téléchargement, installe la mise à jour puis redémarre l’application. Cette opération interrompt brièvement le micro. Le démarrage avec Windows reste silencieux. Vous pouvez désactiver **Mises à jour automatiques** dans les paramètres. Le son reste sur votre PC.
+**Mises à jour.** Si vous utilisez la version 1.6.x ou une version antérieure, quittez MicFilter depuis la zone de notification et lancez cet installeur une fois. À partir de la version 1.7.0, MicFilter consulte GitHub au lancement. Il vérifie la signature du manifeste et l’empreinte du téléchargement, installe la mise à jour puis redémarre l’application. Cette opération interrompt brièvement le micro. Depuis la version 1.8.0, le téléchargement et la vérification s’affichent dans MicFilter. L’application se ferme brièvement pendant le remplacement silencieux des fichiers. Le démarrage avec Windows reste silencieux. Vous pouvez désactiver **Mises à jour automatiques** dans les paramètres. Le son reste sur votre PC.
 
 <details>
 <summary><strong>Que montre le cadran ?</strong></summary>

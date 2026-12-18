@@ -6,10 +6,10 @@ using Microsoft.Win32;
 
 partial class Host
 {
-    static readonly string[] ThemeIds = { "orbit", "seraphine", "vesper-rose", "vesper-lame" };
-    static readonly string[] ThemeNames = { "Orbit", "Séraphine Satin", "Vesper Rosé", "Vesper Lame" };
+    static readonly string[] ThemeIds = { "orbit", "seraphine", "vesper-rose", "vesper-lame", "vesper-dechue", "seraphine-lame" };
+    static readonly string[] ThemeNames = { "Orbit", "Séraphine Satin", "Vesper Rosé", "Vesper Lame", "Vesper Déchue", "Séraphine Lame" };
 
-    internal sealed class ThemeArt : IDisposable
+    internal sealed partial class ThemeArt : IDisposable
     {
         readonly Bitmap[] frames = new Bitmap[6];
         internal bool RebuildFrames;
@@ -22,13 +22,14 @@ partial class Host
         public ThemeArt(int index)
         {
             id = ThemeIds[index];
-            Background = index == 1 ? Color.FromArgb(255,243,247) : Color.FromArgb(21,21,24);
-            lace = Load("lace");
-            Mark = Load("mark");
+            Background = index is 1 or 5 ? Color.FromArgb(255,243,247) : Color.FromArgb(21,21,24);
+            var baseId = index switch { 4 => "vesper-lame", 5 => "seraphine", _ => id };
+            lace = Load("lace",baseId);
+            Mark = Load("mark",baseId);
         }
-        Bitmap Load(string suffix)
+        Bitmap Load(string suffix,string resource = null)
         {
-            using var stream = typeof(Host).Assembly.GetManifestResourceStream($"themes/{id}-{suffix}.png");
+            using var stream = typeof(Host).Assembly.GetManifestResourceStream($"themes/{resource ?? id}-{suffix}.png");
             using var source = new Bitmap(stream);
             return source.Clone(new Rectangle(0,0,source.Width,source.Height),System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
         }
@@ -40,13 +41,13 @@ partial class Host
             using var g = Graphics.FromImage(trim);
             g.Clear(Background);
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-            if (id == "seraphine")
+            if (id is "seraphine" or "seraphine-lame")
             {
                 // The four SVG corners were exported with unequal transparent margins.
                 // Mirror the same motif at the physical edges, including fractional DPI.
                 g.PixelOffsetMode = PixelOffsetMode.Half;
                 int w=(int)Math.Round(size.Width*300d/1360);
-                int h=(int)Math.Round(size.Height*300d/1008);
+                int h=w;
                 foreach(int x in new[]{0,size.Width})
                 foreach(int y in new[]{0,size.Height})
                 {
@@ -71,6 +72,7 @@ partial class Host
                 Array.Clear(frames);
                 dimensions = size;
             }
+            if (id is "vesper-dechue" or "seraphine-lame") return VerticalFrame(percent,size);
             int index = percent/20;
             if (frames[index] != null) return frames[index];
             // Lossless 96 DPI renders avoid scaling the full 2x artwork on first click.
@@ -102,6 +104,7 @@ partial class Host
         {
             foreach (var old in frames) old?.Dispose();
             trim?.Dispose();
+            wings?.Dispose();
             lace.Dispose();
             Mark.Dispose();
         }
@@ -184,7 +187,7 @@ partial class Host
         }
         void PaintTheme(Graphics g)
         {
-            bool pink = skin == 1;
+            bool pink = skin is 1 or 5;
             Color ink = pink ? Color.FromArgb(104,46,73) : ivory;
             Color line = pink ? Color.FromArgb(215,157,180) : Color.FromArgb(80,76,82);
             Color fill = pink ? Color.FromArgb(255,250,252) : Color.FromArgb(31,30,34);

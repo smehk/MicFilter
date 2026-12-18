@@ -170,7 +170,7 @@ partial class Host
             base.OnMouseDown(e);
             if (e.Button != MouseButtons.Left) return;
             Focus();
-            if (Skin is 2 or 3)
+            if (Skin >= 2)
             {
                 if (!LinearLevel(e.Location)) return;
                 dragging = true;
@@ -190,7 +190,7 @@ partial class Host
 
         void DragTo(Point point)
         {
-            if (Skin is 2 or 3) { LinearLevel(point); return; }
+            if (Skin >= 2) { LinearLevel(point); return; }
             double sweep = Skin == 1 ? 270 : Sweep;
             if (!AngleAt(point, out double current)) return;
             // Unwrap deltas so crossing the bottom gap cannot jump to the opposite endpoint.

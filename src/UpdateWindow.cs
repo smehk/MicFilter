@@ -5,61 +5,88 @@ using System.Windows.Forms;
 
 partial class Host
 {
-    sealed class UpdateWindow : Form
+    partial class Panel4
     {
-        readonly Timer animate = new() { Interval = 16 };
-        readonly string title;
-        int target;
-        float shown;
-        public UpdateWindow()
+        int updatePercent = -1;
+        float updateShown;
+        Timer updateTimer;
+
+        internal void ReportUpdate(int value)
         {
-            title = language switch
+            if (value == updatePercent) return;
+            bool entering = updatePercent < 0;
+            updatePercent = value;
+            if (entering || value < 0)
             {
-                "fr" => "Mise à jour en cours…",
-                "de" => "Update läuft…",
-                "es" => "Actualizando…",
-                "pt" => "Atualizando…",
-                "it" => "Aggiornamento in corso…",
-                "tr" => "Güncelleniyor…",
-                _ => "Updating…"
-            };
-            Text = Brand.Name + " · " + title;
-            FormBorderStyle = FormBorderStyle.None;
-            StartPosition = FormStartPosition.CenterParent;
-            ShowInTaskbar = false;
-            TopMost = true;
-            DoubleBuffered = true;
-            BackColor = Graphite;
-            AutoScaleMode = AutoScaleMode.Dpi;
-            AutoScaleDimensions = new SizeF(96,96);
-            ClientSize = new Size(352,108);
-            animate.Tick += (_,_) =>
+                list.Close();
+                languages.Close();
+                FinishTransition();
+                Controls[0].Visible = value < 0 && !preferences;
+                voice.Visible = value < 0 && preferences;
+                SyncFeedback();
+            }
+            if (value < 0 || value >= 100 || !PanelVisible || !MotionAllowed)
             {
-                shown += (target-shown)*.36f;
-                if (target-shown < .4f) { shown = target; animate.Stop(); }
-                Invalidate();
+                updateTimer?.Stop();
+                updateShown = Math.Max(0,value);
+            }
+            else
+            {
+                if (updateTimer == null)
+                {
+                    updateTimer = new Timer { Interval = 16 };
+                    Disposed += (_,_) => updateTimer.Dispose();
+                    updateTimer.Tick += (_,_) =>
+                    {
+                        updateShown += (updatePercent - updateShown)*.36f;
+                        if (!PanelVisible || Math.Abs(updatePercent-updateShown)<.4f)
+                        {
+                            updateShown = updatePercent;
+                            updateTimer.Stop();
+                        }
+                        if (PanelVisible) Invalidate();
+                    };
+                }
+                updateTimer.Start();
+            }
+            Invalidate();
+        }
+
+        void PaintUpdate(Graphics g)
+        {
+            var (title, stage) = language switch
+            {
+                "fr" => ("Mise à jour en cours…","Vérification…"),
+                "de" => ("Update läuft…","Überprüfung…"),
+                "es" => ("Actualizando…","Verificando…"),
+                "pt" => ("Atualizando…","Verificando…"),
+                "it" => ("Aggiornamento in corso…","Verifica…"),
+                "tr" => ("Güncelleniyor…","Doğrulanıyor…"),
+                _ => ("Updating…","Verifying…")
             };
-            Disposed += (_,_) => animate.Dispose();
-        }
-        public void Report(int percent)
-        {
-            target = Math.Clamp(percent,0,100);
-            if (MotionAllowed && target < 100) animate.Start();
-            else { animate.Stop(); shown = target; Invalidate(); }
-        }
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            var g=e.Graphics;
-            float s=ClientSize.Width/352f;
-            int D(int n) => (int)Math.Round(n*s);
-            g.SmoothingMode=SmoothingMode.AntiAlias;
-            Pixel.Logo(g,new Rectangle(D(21),D(21),D(26),D(33)),0,0);
-            OrbitText(g,title,new Rectangle(D(60),D(20),D(214),D(35)),15*s,ivory,false,true);
-            OrbitText(g,target+" %",new Rectangle(D(276),D(20),D(58),D(35)),14*s,ivory,true);
-            using var pen = new Pen(Color.FromArgb(68,68,71),D(5)){StartCap=LineCap.Round,EndCap=LineCap.Round};
-            g.DrawLine(pen,D(24),D(77),D(328),D(77));
-            pen.Color=ivory;
-            if(shown>0) g.DrawLine(pen,D(24),D(77),D(24)+D(304)*shown/100,D(77));
+            bool themed = !preferences && skin != 0;
+            bool pink = themed && art.Background.GetBrightness() > .7f;
+            Color ink = pink ? Color.FromArgb(101,45,70) : ivory;
+            if (themed) g.DrawImageUnscaled(art.Trim(ClientSize),0,0);
+            else g.Clear(Graphite);
+            int w = Logical(new Point(ClientSize.Width,0)).X;
+            int y = (int)(ClientSize.Height / ScaleFactor / 2) + 12;
+            if (themed) g.DrawImage(art.Mark,R(23,20,60,38));
+            else Pixel.Logo(g,R(24,15,28,35),0,0);
+            OrbitText(g,Brand.Name,R(themed?87:62,themed?22:14,180,37),20*ScaleFactor,ink,false,true,true);
+            using var pen = new Pen(ink,1.5f*ScaleFactor){StartCap=LineCap.Round,EndCap=LineCap.Round};
+            int x = close.X+18;
+            g.DrawLine(pen,Physical(x-5,27),Physical(x+5,37));
+            g.DrawLine(pen,Physical(x+5,27),Physical(x-5,37));
+            g.DrawLine(pen,Physical(x-41,33),Physical(x-31,33));
+            OrbitText(g,title,R(34,y-40,w-148,36),17*ScaleFactor,ink,false,true);
+            OrbitText(g,updatePercent+" %",R(w-101,y-40,76,36),16*ScaleFactor,ink,true);
+            pen.Width=Px(6);
+            pen.Color=Blend(BackColor,ink,.18f);
+            g.DrawLine(pen,Physical(37,y+14),Physical(w-37,y+14));
+            pen.Color=pink?Color.FromArgb(191,93,137):Color.FromArgb(246,195,124);
+            if (updateShown>0) g.DrawLine(pen,Physical(37,y+14),Physical(37+(int)((w-74)*updateShown/100),y+14));
+            if (updatePercent>=100) OrbitText(g,stage,R(34,y+28,w-68,30),14*ScaleFactor,ink,true);
         }
     }
 }

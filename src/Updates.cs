@@ -91,7 +91,7 @@ public static class Updates
             }
 
             Directory.CreateDirectory(Folder);
-            if (File.Exists(Package) && Matches(Package, hash)) { ready = hash; onReady(); return; }
+            if (File.Exists(Package) && Matches(Package, hash)) { progress(100); ready = hash; onReady(); return; }
             using var response = await client.GetAsync(Releases + $"download/v{version}/MicFilter-Setup.exe",
                 HttpCompletionOption.ResponseHeadersRead, token);
             response.EnsureSuccessStatusCode();
@@ -151,7 +151,7 @@ public static class Updates
             using var locked = File.OpenRead(Package);
             if (locked.Length > 200 * 1048576 || !SHA256.HashData(locked).AsSpan().SequenceEqual(expected)) return;
             using var setup = Process.Start(new ProcessStartInfo(Package,
-                (hidden ? "/VERYSILENT" : "/SILENT") + " /LANG=" + locale + " /SUPPRESSMSGBOXES /NORESTART /NOCLOSEAPPLICATIONS /NORESTARTAPPLICATIONS /SP- /MFRESTART=" + (hidden ? "tray" : "open"))
+                "/VERYSILENT /MFINLINE=1 /LANG=" + locale + " /SUPPRESSMSGBOXES /NORESTART /NOCLOSEAPPLICATIONS /NORESTARTAPPLICATIONS /SP- /MFRESTART=" + (hidden ? "tray" : "open"))
                 { UseShellExecute = false, WorkingDirectory = Folder });
         }
         catch { /* Leave the installed version in place. */ }

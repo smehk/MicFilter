@@ -95,6 +95,7 @@ partial class Host
         using var visible = diagnostic ? new EventWaitHandle(false, EventResetMode.ManualReset, Brand.Id + ".Visible") : null;
         using var active = diagnostic ? new EventWaitHandle(false, EventResetMode.ManualReset, Brand.Id + ".Active") : null;
 
+        int download = -1;
         void Open()
         {
             if (win == null)
@@ -107,6 +108,7 @@ partial class Host
                     else visible?.Reset();
                 };
             }
+            win.ReportUpdate(download);
             win.RestorePanel();
         }
         void Exit()
@@ -117,7 +119,7 @@ partial class Host
         }
         if (first && Auto(true)) Save();
         void Listen() { Open(); win.Preferences(true); }
-        UpdateWindow progress = null;
+
         bool installing = false, restartHidden = silent;
         ConfigureMenu(menu, Open, Exit, Auto, Listen);
         tray.ContextMenuStrip = menu;
@@ -162,18 +164,8 @@ partial class Host
                 Exit();
             }), percent => Post(() =>
             {
-                if (percent < 0 || win?.PanelVisible != true)
-                {
-                    progress?.Dispose();
-                    progress = null;
-                    return;
-                }
-                if (progress == null || progress.IsDisposed)
-                {
-                    progress = new UpdateWindow();
-                    progress.Show(win);
-                }
-                progress.Report(percent);
+                download = percent;
+                win?.ReportUpdate(percent);
             }));
             if (!silent) Open();
             Application.Run();
@@ -190,7 +182,7 @@ partial class Host
             Save();
             worker.Join(3000);
 
-            progress?.Dispose();
+
             win?.Dispose();
         }
         // Hand off only after verification, UI disposal and audio shutdown.

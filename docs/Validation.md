@@ -1,3 +1,11 @@
+# Validation 1.8.0
+
+- Windows, données simulées. Les six thèmes se sélectionnent depuis les paramètres. Les cinq thèmes décorés ont produit 30 rendus distincts sur les six crans. Les 42 aperçus de l’installeur ont été générés pour les sept langues.
+- Progression simulée à 63 % dans la fenêtre principale, puis passage à 100 % et retour aux commandes. Contrôle du handle de fenêtre et du nombre de formulaires ouverts. Vérification du masquage, de la reprise, du menu et de 300 cycles de fermeture vers la zone de notification.
+- Inno Setup sur fichiers factices. Galerie à six choix et états d’installation avec pilote simulé déjà présent. Aucun pilote installé lors de ces essais.
+- Banc DSP hors ligne, 60 secondes synthétiques traitées en 308 ms sur un passage, sans allocation gérée détectée. Délai brut de 1 440 échantillons. Le test d’interface relève 438 ms de temps CPU sur la première seconde masquée après une série de changements de thème, malgré l’arrêt des minuteries contrôlées. Cette mesure inclut les travaux différés du processus de test. La consommation stabilisée du moteur en appel reste à mesurer.
+- La mise à jour effective en condition réelle depuis GitHub, l’installation sur un PC vierge et les appels en direct restent à qualifier pour cette préversion.
+
 # Validation 1.7.1
 
 - Rendu WinForms hors ligne avec `MicFilter.exe --preview-motion` dans un dossier temporaire vide. Les trois séquences de 180 images utilisent les niveaux 20 → 80 → 40 → 100 → 0 → 60. Elles permettent de vérifier le déplacement et le retour au repos du liquide, du repère et du nœud. Aucun accès au microphone.

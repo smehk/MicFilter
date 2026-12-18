@@ -1,6 +1,6 @@
 #define Exe "MicFilter.exe"
 #define AppName GetStringFileInfo("..\builds\publish\MicFilter.exe", "ProductName")
-#define Version "1.7.1"
+#define Version "1.8.0"
 #define ControllerHash GetSHA256OfFile("..\builds\Controller.exe")
 [Setup]
 AppId=RNNoise4
@@ -220,6 +220,76 @@ tr.Update=Güncelle
 tr.Open=MicFilter’ı aç
 tr.Ready=MicFilter hazır
 tr.Usage=Sesli uygulamalarında mikrofon olarak MicFilter’ı seç.
+fr.PackageCheck=Vérification du pilote inclus
+fr.DeviceCheck=Détection du pilote USB
+fr.DeviceInstall=Installation du pilote du micro virtuel
+fr.AppFiles=Installation de MicFilter et du filtre audio
+fr.Shortcuts=Raccourci et préférences de démarrage
+fr.Pending=En attente
+fr.Active=En cours
+fr.Complete=Terminé
+fr.Present=Déjà présent
+fr.RestartNeeded=Redémarrage requis
+en.PackageCheck=Verify bundled driver
+en.DeviceCheck=Check USB driver
+en.DeviceInstall=Install virtual microphone driver
+en.AppFiles=Install MicFilter and audio filter
+en.Shortcuts=Shortcut and startup preferences
+en.Pending=Pending
+en.Active=In progress
+en.Complete=Done
+en.Present=Already installed
+en.RestartNeeded=Restart required
+de.PackageCheck=Treiberpaket prüfen
+de.DeviceCheck=USB-Treiber erkennen
+de.DeviceInstall=Virtuellen Mikrofontreiber installieren
+de.AppFiles=MicFilter und Audiofilter installieren
+de.Shortcuts=Verknüpfung und Autostart-Einstellungen
+de.Pending=Ausstehend
+de.Active=Läuft
+de.Complete=Fertig
+de.Present=Bereits installiert
+de.RestartNeeded=Neustart nötig
+es.PackageCheck=Verificar el controlador incluido
+es.DeviceCheck=Detectar el controlador USB
+es.DeviceInstall=Instalar el controlador del micrófono virtual
+es.AppFiles=Instalar MicFilter y el filtro de audio
+es.Shortcuts=Acceso directo y preferencias de inicio
+es.Pending=Pendiente
+es.Active=En curso
+es.Complete=Listo
+es.Present=Ya instalado
+es.RestartNeeded=Reinicio necesario
+it.PackageCheck=Verifica del driver incluso
+it.DeviceCheck=Controllo driver USB
+it.DeviceInstall=Installazione driver microfono virtuale
+it.AppFiles=Installazione di MicFilter e del filtro audio
+it.Shortcuts=Collegamento e preferenze di avvio
+it.Pending=In attesa
+it.Active=In corso
+it.Complete=Completato
+it.Present=Già presente
+it.RestartNeeded=Riavvio richiesto
+pt.PackageCheck=Verificar o driver incluído
+pt.DeviceCheck=Detetar o driver USB
+pt.DeviceInstall=Instalar o driver do microfone virtual
+pt.AppFiles=Instalar o MicFilter e o filtro de áudio
+pt.Shortcuts=Atalho e preferências de arranque
+pt.Pending=Pendente
+pt.Active=Em curso
+pt.Complete=Concluído
+pt.Present=Já instalado
+pt.RestartNeeded=Reinício necessário
+tr.PackageCheck=Paket sürücüsünü doğrulama
+tr.DeviceCheck=USB sürücüsünü algılama
+tr.DeviceInstall=Sanal mikrofon sürücüsünü kurma
+tr.AppFiles=MicFilter ve ses filtresini kurma
+tr.Shortcuts=Kısayol ve başlangıç tercihleri
+tr.Pending=Bekliyor
+tr.Active=Sürüyor
+tr.Complete=Tamamlandı
+tr.Present=Zaten yüklü
+tr.RestartNeeded=Yeniden başlatın
 [Files]
 Source: "..\builds\Controller.exe"; Flags: dontcopy noencryption
 Source: "hero.bmp"; Flags: dontcopy
@@ -252,8 +322,22 @@ Source: "..\builds\skin-vesper-lame-es.bmp"; Flags: dontcopy
 Source: "..\builds\skin-vesper-lame-it.bmp"; Flags: dontcopy
 Source: "..\builds\skin-vesper-lame-pt.bmp"; Flags: dontcopy
 Source: "..\builds\skin-vesper-lame-tr.bmp"; Flags: dontcopy
-Source: "..\builds\publish\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
-Source: "..\builds\AppSource.zip"; DestDir: "{app}\Sources"; Flags: ignoreversion
+Source: "..\builds\skin-vesper-dechue.bmp"; Flags: dontcopy
+Source: "..\builds\skin-vesper-dechue-en.bmp"; Flags: dontcopy
+Source: "..\builds\skin-vesper-dechue-de.bmp"; Flags: dontcopy
+Source: "..\builds\skin-vesper-dechue-es.bmp"; Flags: dontcopy
+Source: "..\builds\skin-vesper-dechue-it.bmp"; Flags: dontcopy
+Source: "..\builds\skin-vesper-dechue-pt.bmp"; Flags: dontcopy
+Source: "..\builds\skin-vesper-dechue-tr.bmp"; Flags: dontcopy
+Source: "..\builds\skin-seraphine-lame.bmp"; Flags: dontcopy
+Source: "..\builds\skin-seraphine-lame-en.bmp"; Flags: dontcopy
+Source: "..\builds\skin-seraphine-lame-de.bmp"; Flags: dontcopy
+Source: "..\builds\skin-seraphine-lame-es.bmp"; Flags: dontcopy
+Source: "..\builds\skin-seraphine-lame-it.bmp"; Flags: dontcopy
+Source: "..\builds\skin-seraphine-lame-pt.bmp"; Flags: dontcopy
+Source: "..\builds\skin-seraphine-lame-tr.bmp"; Flags: dontcopy
+Source: "..\builds\publish\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs; BeforeInstall: StartFiles
+Source: "..\builds\AppSource.zip"; DestDir: "{app}\Sources"; Flags: ignoreversion; BeforeInstall: StartSources
 Source: "..\dependencies\PluginSource.zip"; DestDir: "{app}\Sources"; Flags: ignoreversion
 Source: "..\dependencies\*.txt"; DestDir: "{app}\Sources"; Flags: ignoreversion
 Source: "..\docs\Licences.md"; DestDir: "{app}\Sources"; Flags: ignoreversion
@@ -262,7 +346,7 @@ Source: "{localappdata}\RNNoise4\niveau.mic"; DestDir: "{localappdata}\Hushfin";
 Source: "{localappdata}\RNNoise4\niveau.position"; DestDir: "{localappdata}\Hushfin"; Flags: external skipifsourcedoesntexist onlyifdoesntexist uninsneveruninstall
 Source: "{localappdata}\RNNoise4\niveau.startup"; DestDir: "{localappdata}\Hushfin"; Flags: external skipifsourcedoesntexist onlyifdoesntexist uninsneveruninstall
 [Icons]
-Name: "{userprograms}\{#AppName}"; Filename: "{app}\{#Exe}"; WorkingDir: "{app}"
+Name: "{userprograms}\{#AppName}"; Filename: "{app}\{#Exe}"; WorkingDir: "{app}"; BeforeInstall: StartShortcut
 [Registry]
 ; Keep language and skin on uninstall, like the user's microphone preferences.
 Root: HKCU; Subkey: "Software\MicFilter"; ValueType: string; ValueName: "Language"; ValueData: "{language}"; Check: SaveLanguage
@@ -289,14 +373,19 @@ var
   FinishNote: TNewStaticText;
   LaunchAction: TBitmapButton;
   MaintenanceTitle: String;
-  PercentLabel, Detail, TaskLabel: TNewStaticText;
+  PercentLabel, Detail: TNewStaticText;
+  Markers, Steps, States: array[0..5] of TNewStaticText;
+  DriverSkipped: Boolean;
+  Phase: Integer;
   CancelAction: TBitmapButton;
   InstallAction, ContinueAction: TBitmapButton;
-  Choices: array[0..3] of TNewRadioButton;
-  SkinIds: array[0..3] of String;
-  SkinFiles: array[0..3] of String;
-  Preview: TBitmapImage;
-  Frame: TPanel;
+  Choices: array[0..5] of TBitmapButton;
+  SkinIds: array[0..5] of String;
+  SkinFiles: array[0..5] of String;
+  Thumbnails: array[0..5] of TBitmap;
+  GalleryBack: TBitmapButton;
+  GallerySelection: TNewStaticText;
+  GalleryExtra: Integer;
   ReviewSkin: TNewStaticText;
   SkinIndex, InitialSkin: Integer;
   SameVersion: Boolean;
@@ -390,7 +479,11 @@ begin
     end else begin
       B.Canvas.Font.Color := Ivory;
       Result.OnClick := @PreviousPage;
-      S := '←   ' + Title;
+      if Host = Progress then begin
+        B.Canvas.Pen.Color := $585655;
+        B.Canvas.RoundRect(1,1,W-1,H-1,X(18),X(18));
+        S := Title; StringChangeEx(S, '&', '', True);
+      end else S := '←   ' + Title;
     end;
     B.Canvas.TextOut((W-B.Canvas.TextWidth(S)) div 2, (H-B.Canvas.TextHeight(S)) div 2, S);
     Result.Bitmap := B;
@@ -399,36 +492,136 @@ begin
   end;
 end;
 
-procedure ShowSkin(Index: Integer);
-var W, H: Integer;
-begin
-  SkinIndex := Index;
-  Preview.Bitmap.LoadFromFile(ExpandConstant('{tmp}\') + SkinFiles[Index]);
-  W := X(400);
-  H := W * Preview.Bitmap.Height div Preview.Bitmap.Width;
-  if H > Y(270) then begin
-    H := Y(270);
-    W := H * Preview.Bitmap.Width div Preview.Bitmap.Height;
+type
+  TGalleryMonitor = record
+    Size: LongWord;
+    Bounds, Work: TRect;
+    Flags: LongWord;
   end;
-  Frame.SetBounds((Gallery.Width - W) div 2 - 1, Y(250)-H div 2, W+2, H+2);
-  Preview.SetBounds(1, 1, W, H);
+
+function MonitorFromWindow(Window: HWND; Flags: LongWord): NativeInt;
+external 'MonitorFromWindow@user32.dll stdcall';
+function GetMonitorInfo(Monitor: NativeInt; var Info: TGalleryMonitor): Boolean;
+external 'GetMonitorInfoW@user32.dll stdcall';
+function SetStretchBltMode(DC: NativeInt; Mode: Integer): Integer;
+external 'SetStretchBltMode@gdi32.dll stdcall';
+function StretchBlt(DC: NativeInt; Left, Top, Width, Height: Integer;
+  Src: NativeInt; SX, SY, SW, SH: Integer; Op: LongWord): Boolean;
+external 'StretchBlt@gdi32.dll stdcall';
+
+procedure DrawChoice(I: Integer);
+var Card, Photo: TBitmap; W,H,Foot,PH,PW,R,CX,CY: Integer;
+begin
+  Card := TBitmap.Create;
+  try
+    Photo := Thumbnails[I];
+    W := Choices[I].Width-4; H := Choices[I].Height-4;
+    Card.Width := W; Card.Height := H;
+    Foot := X(28);
+    Card.Canvas.Brush.Color := Graphite;
+    Card.Canvas.Pen.Color := Graphite;
+    Card.Canvas.Rectangle(0,0,W,H);
+    if (I = 1) or (I = 5) then Card.Canvas.Brush.Color := $DDD1E6
+    else Card.Canvas.Brush.Color := $201F1D;
+    if I = SkinIndex then begin
+      Card.Canvas.Pen.Color := Gold;
+      Card.Canvas.Pen.Width := X(2)+1;
+    end else Card.Canvas.Pen.Color := $464241;
+    Card.Canvas.RoundRect(2,2,W-2,H-2,X(20),X(20));
+    PH := H-Foot-X(12);
+    PW := PH*Photo.Width div Photo.Height;
+    if PW > W-X(22) then begin
+      PW := W-X(22);
+      PH := PW*Photo.Height div Photo.Width;
+    end;
+    SetStretchBltMode(Card.Canvas.Handle,4);
+    StretchBlt(Card.Canvas.Handle,(W-PW) div 2,(H-Foot-PH) div 2,PW,PH,
+      Photo.Canvas.Handle,0,0,Photo.Width,Photo.Height,$CC0020);
+    if I = SkinIndex then Card.Canvas.Brush.Color := $282D32
+    else Card.Canvas.Brush.Color := $282625;
+    Card.Canvas.Pen.Color := Card.Canvas.Brush.Color;
+    Card.Canvas.Pen.Width := 1;
+    Card.Canvas.RoundRect(4,H-Foot,W-4,H-4,X(14),X(14));
+    Card.Canvas.Rectangle(4,H-Foot,W-4,H-Foot div 2);
+    Card.Canvas.Font.Name := 'Segoe UI Semibold';
+    Card.Canvas.Font.Height := -X(15);
+    Card.Canvas.Font.Color := Ivory;
+    CY := H-(Foot+4) div 2;
+    Card.Canvas.TextOut(X(14),CY-Card.Canvas.TextHeight('Ag') div 2,Choices[I].Caption);
+    CX := W-X(20); R := X(8);
+    if I = SkinIndex then Card.Canvas.Pen.Color := Gold
+    else Card.Canvas.Pen.Color := $969393;
+    Card.Canvas.Ellipse(CX-R,CY-R,CX+R,CY+R);
+    if I = SkinIndex then begin
+      R := X(5);
+      Card.Canvas.Brush.Color := Gold;
+      Card.Canvas.Ellipse(CX-R,CY-R,CX+R,CY+R);
+    end;
+    Choices[I].Bitmap := Card;
+  finally
+    Card.Free;
+  end;
+end;
+
+procedure ShowSkin(Index: Integer);
+var Last: Integer;
+begin
+  Last := SkinIndex;
+  SkinIndex := Index;
+  DrawChoice(Last);
+  DrawChoice(Index);
+  GallerySelection.Caption := Choices[Index].Caption;
 end;
 
 procedure ChooseSkin(Sender: TObject);
 var I: Integer;
 begin
-  for I := 0 to 3 do
-    if (Sender = Choices[I]) and Choices[I].Checked then ShowSkin(I);
+  for I := 0 to 5 do
+    if Sender = Choices[I] then ShowSkin(I);
 end;
 
-procedure CycleSkin(Sender: TObject);
-var I: Integer;
+// Keep the footer visible on compact screens and use spare height for previews.
+procedure SizeGallery(Opening: Boolean);
+var Info: TGalleryMonitor; Extra,NewTop,Room,I,PosIndex,RowHeight: Integer;
 begin
-  I := (SkinIndex + 1) mod 4;
-  Choices[I].Checked := True;
-  if SkinIndex <> I then ShowSkin(I);
-  WizardForm.ActiveControl := Choices[I];
+  Extra := 0;
+  Info.Size := 40;
+  NewTop := WizardForm.Top + GalleryExtra div 2;
+  if GetMonitorInfo(MonitorFromWindow(WizardForm.Handle,2),Info) then begin
+    Room := Info.Work.Bottom-Info.Work.Top-WizardForm.Height+GalleryExtra-X(24);
+    if Opening and (Room > 0) then begin
+      Extra := X(216);
+      if Room < Extra then Extra := Room;
+      NewTop := NewTop-Extra div 2;
+    end;
+    if NewTop + WizardForm.Height - GalleryExtra + Extra > Info.Work.Bottom then
+      NewTop := Info.Work.Bottom-WizardForm.Height+GalleryExtra-Extra;
+    if NewTop < Info.Work.Top then NewTop := Info.Work.Top;
+  end;
+  WizardForm.ClientHeight := Hero.Height+Extra;
+  WizardForm.Top := NewTop;
+  GalleryExtra := Extra;
+  if not Opening then Exit;
+  Gallery.Height := WizardForm.ClientHeight;
+  RowHeight := (Gallery.Height-X(158)) div 3;
+  for PosIndex := 0 to 5 do begin
+    case PosIndex of
+      1: I := 2;
+      2: I := 3;
+      3: I := 4;
+      4: I := 1;
+    else I := PosIndex;
+    end;
+    Choices[I].TabOrder := PosIndex;
+    Choices[I].SetBounds(X(20+390*(PosIndex mod 2)),X(90)+(PosIndex div 2)*RowHeight,
+      X(384),RowHeight-X(4));
+    DrawChoice(I);
+  end;
+  ContinueAction.Top := Gallery.Height-X(59);
+  GalleryBack.Top := ContinueAction.Top;
+  GallerySelection.Top := ContinueAction.Top + X(13);
 end;
+
 
 function SelectedSkin(Param: String): String;
 begin
@@ -485,8 +678,11 @@ begin
 end;
 
 procedure DeinitializeSetup;
+var I: Integer;
 begin
   StopAnimation;
+  for I := 0 to 5 do
+    if Thumbnails[I] <> nil then Thumbnails[I].Free;
   if Sheet <> nil then Sheet.Free;
   if Buffer <> nil then Buffer.Free;
 end;
@@ -505,7 +701,6 @@ end;
 procedure Maintain(Sender: TObject);
 begin
   Repairing := True;
-  Choices[InitialSkin].Checked := True;
   if SkinIndex <> InitialSkin then ShowSkin(InitialSkin);
   NextPage(Sender);
 end;
@@ -581,6 +776,104 @@ begin
   Result := WizardSilent and CanLaunch and (ExpandConstant('{param:MFRESTART|}') = 'open');
 end;
 
+
+procedure CreateProgress;
+var I, Top: Integer; Title: String; Line: TPanel;
+begin
+  Title := CustomMessage('Installing');
+  if WizardSilent then Title := CustomMessage('Updating');
+  Progress := ScreenPanel;
+  Header(Progress);
+  LabelText(Progress,Title,36,64,640,50,31,False,True);
+  PercentLabel := LabelText(Progress,'0 %',660,64,120,50,26,True,True);
+  Track := TPanel.Create(Progress);
+  Track.Parent := Progress;
+  Track.BevelOuter := bvNone; Track.ParentBackground := False; Track.StyleElements := [];
+  Track.Color := $403D3C;
+  Track.SetBounds(X(36),Y(119),X(740),Y(7));
+  Fill := TPanel.Create(Track);
+  Fill.Parent := Track; Fill.BevelOuter := bvNone; Fill.ParentBackground := False;
+  Fill.StyleElements := []; Fill.Color := Gold;
+  Fill.SetBounds(0,0,1,Track.Height);
+
+  PercentLabel.Alignment := taRightJustify;
+  for I := 0 to 5 do begin
+    Top := 152 + 45 * I;
+    Markers[I] := LabelText(Progress,'',34,Top-3,25,32,21,True,False);
+    Markers[I].Font.Name := 'Segoe UI Symbol';
+    Steps[I] := LabelText(Progress,'',68,Top,510,37,16,False,False);
+    States[I] := LabelText(Progress,'',581,Top,195,37,15,False,False);
+    States[I].Alignment := taRightJustify;
+  end;
+  Steps[0].Caption := CustomMessage('PackageCheck');
+  Steps[1].Caption := CustomMessage('DeviceCheck');
+  Steps[2].Caption := CustomMessage('DeviceInstall');
+  Steps[3].Caption := CustomMessage('AppFiles');
+  Steps[4].Caption := CustomMessage('Sources');
+  Steps[5].Caption := CustomMessage('Shortcuts');
+  Line := TPanel.Create(Progress);
+  Line.Parent := Progress; Line.BevelOuter := bvNone;
+  Line.StyleElements := []; Line.ParentBackground := False;
+  Line.Color := Track.Color; Line.SetBounds(X(36),Y(433),X(740),1);
+  Detail := LabelText(Progress,'',36,459,550,42,15,False,False);
+  Detail.Font.Color := $C4C2C1;
+  CancelAction := ActionButton(Progress,580,445,SetupMessage(msgButtonCancel),False);
+  CancelAction.OnClick := @CancelSetup;
+  CancelAction.Visible := not WizardSilent;
+  Phase := -1;
+end;
+
+procedure SetPhase(Index: Integer);
+var I: Integer;
+begin
+  if (Progress = nil) or (Phase = Index) then Exit;
+  Phase := Index;
+  for I := 0 to 5 do begin
+    Steps[I].Font.Style := [];
+    Steps[I].Font.Color := Ivory;
+    States[I].Font.Color := Ivory;
+    Markers[I].Font.Color := Gold;
+    if I < Index then begin
+      Markers[I].Caption := '✓';
+      States[I].Caption := CustomMessage('Complete');
+      if (I = 2) and DriverSkipped then States[I].Caption := CustomMessage('Present');
+      if (I = 2) and RebootPending then States[I].Caption := CustomMessage('RestartNeeded');
+    end else if I = Index then begin
+      Markers[I].Caption := '◉';
+      States[I].Caption := CustomMessage('Active');
+      States[I].Font.Color := Gold;
+      Steps[I].Font.Style := [fsBold];
+    end else begin
+      Markers[I].Caption := '○';
+      Markers[I].Font.Color := $888786;
+      Steps[I].Font.Color := $BAB8B6;
+      States[I].Font.Color := $BAB8B6;
+      States[I].Caption := CustomMessage('Pending');
+    end;
+  end;
+  if Index < 3 then Detail.Caption := 'usbip-win2 0.9.8.1'
+  else if Index = 3 then Detail.Caption := 'MicFilter · .NET · RNNoise'
+  else if Index = 4 then Detail.Caption := CustomMessage('Sources')
+  else Detail.Caption := 'MicFilter';
+  CancelAction.Enabled := (Index >= 3) and (Index < 6) and WizardForm.CancelButton.Enabled;
+  Progress.Refresh;
+end;
+
+procedure StartFiles;
+begin
+  SetPhase(3);
+end;
+
+procedure StartSources;
+begin
+  SetPhase(4);
+end;
+
+procedure StartShortcut;
+begin
+  SetPhase(5);
+end;
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var Helper: String; Code: Integer;
 begin
@@ -589,29 +882,48 @@ begin
     Result := CustomMessage('QuitFirst');
     Exit;
   end;
-  Helper := ExpandConstant('{tmp}\Controller.exe');
-  if not FileExists(Helper) then ExtractTemporaryFile('Controller.exe');
-  if CompareText(GetSHA256OfFile(Helper),'{#ControllerHash}')<>0 then Exit;
-  if not Exec(Helper,'--check',ExpandConstant('{tmp}'),SW_HIDE,ewWaitUntilTerminated,Code) then Exit;
-  if Code<>0 then Exit;
-  if DriverPresent then begin Result := ''; Exit; end;
-  // Never change system drivers during an unattended installation.
-  if WizardSilent then Exit;
-  if RegKeyExists(HKLM,'SYSTEM\CurrentControlSet\Services\usbip2_ude') or
-     RegKeyExists(HKLM,'SYSTEM\CurrentControlSet\Services\usbip2_filter') then Exit;
-  WizardForm.PreparingLabel.Caption := CustomMessage('Installing')+' · usbip-win2 0.9.8.1';
-  if not ShellExec('runas',Helper,'--install',ExpandConstant('{sys}'),SW_SHOWNORMAL,ewWaitUntilTerminated,Code) then Exit;
-  if Code = 3010 then begin
-    RebootPending := True;
-    Result := '';
-  end else if (Code = 0) and DriverPresent then Result := ''
-  else Result := Result + ' (' + IntToStr(Code) + ')';
+  DriverSkipped := False;
+  if Progress <> nil then begin
+    Progress.Visible := True;
+    Progress.BringToFront;
+    SetPhase(0);
+  end;
+  try
+    Helper := ExpandConstant('{tmp}\Controller.exe');
+    if not FileExists(Helper) then ExtractTemporaryFile('Controller.exe');
+    if CompareText(GetSHA256OfFile(Helper),'{#ControllerHash}')<>0 then Exit;
+    if not Exec(Helper,'--check',ExpandConstant('{tmp}'),SW_HIDE,ewWaitUntilTerminated,Code) then Exit;
+    if Code<>0 then Exit;
+    SetPhase(1);
+    DriverSkipped := DriverPresent;
+    if DriverSkipped then begin Result := ''; Exit; end;
+    // Never change system drivers during an unattended installation.
+    if WizardSilent then Exit;
+    if RegKeyExists(HKLM,'SYSTEM\CurrentControlSet\Services\usbip2_ude') or
+       RegKeyExists(HKLM,'SYSTEM\CurrentControlSet\Services\usbip2_filter') then Exit;
+    SetPhase(2);
+    WizardForm.PreparingLabel.Caption := CustomMessage('Installing')+' · usbip-win2 0.9.8.1';
+    if not ShellExec('runas',Helper,'--install',ExpandConstant('{sys}'),SW_SHOWNORMAL,ewWaitUntilTerminated,Code) then Exit;
+    if Code = 3010 then begin
+      RebootPending := True;
+      Result := '';
+    end else if (Code = 0) and DriverPresent then Result := ''
+    else Result := Result + ' (' + IntToStr(Code) + ')';
+  finally
+    if Progress <> nil then Progress.Visible := False;
+  end;
 end;
 procedure InitializeWizard;
 var FileName, InstalledVersion, SavedSkin: String; W, H, I: Integer;
 begin
   Existing := RegQueryStringValue(HKCU, LegacyKey+'_is1', 'DisplayVersion',InstalledVersion);
-  if WizardSilent then Exit;
+  if WizardSilent then begin
+    if RestartVisible and (ExpandConstant('{param:MFINLINE|}') <> '1') then begin
+      ExtractTemporaryFile('logo.bmp');
+      CreateProgress;
+    end;
+    Exit;
+  end;
   Intro := CreateCustomPage(wpSelectDir, '{#AppName}', '');
   Appearance := CreateCustomPage(Intro.ID, CustomMessage('Appearance'), '');
   Hero := ScreenPanel;
@@ -643,15 +955,17 @@ begin
   end;
   Gallery := ScreenPanel;
   Header(Gallery);
-  LabelText(Gallery, CustomMessage('Appearance'), 20, 62, 774, 52, 30, True, True);
+  LabelText(Gallery, CustomMessage('Appearance'), 24, 52, 766, 40, 25, False, True);
   SkinIds[0] := 'orbit';
   SkinIds[1] := 'seraphine';
   SkinIds[2] := 'vesper-rose';
   SkinIds[3] := 'vesper-lame';
+  SkinIds[4] := 'vesper-dechue';
+  SkinIds[5] := 'seraphine-lame';
   if ActiveLanguage = 'fr' then SkinFiles[0] := 'skin-default.bmp'
   else SkinFiles[0] := 'skin-' + ActiveLanguage + '.bmp';
   RegQueryStringValue(HKCU,SettingsKey,'Skin',SavedSkin);
-  for I := 0 to 3 do begin
+  for I := 0 to 5 do begin
     if I > 0 then begin
       FileName := 'skin-' + SkinIds[I];
       if ActiveLanguage <> 'fr' then FileName := FileName + '-' + ActiveLanguage;
@@ -659,34 +973,27 @@ begin
     end;
     ExtractTemporaryFile(SkinFiles[I]);
     if CompareText(SkinIds[I],SavedSkin) = 0 then InitialSkin := I;
-    Choices[I] := TNewRadioButton.Create(Gallery);
+    Choices[I] := TBitmapButton.Create(Gallery);
     Choices[I].Parent := Gallery;
-    Choices[I].SetBounds(X(95+I*166), Y(395), X(161), Y(32));
-    Choices[I].Font.Height := -X(17);
+    Choices[I].BackColor := Graphite;
+    Choices[I].Cursor := crHand;
+    Choices[I].OnClick := @ChooseSkin;
+    Thumbnails[I] := TBitmap.Create;
+    Thumbnails[I].LoadFromFile(ExpandConstant('{tmp}\') + SkinFiles[I]);
   end;
   Choices[0].Caption := 'Orbit';
   Choices[1].Caption := 'Séraphine Satin';
   Choices[2].Caption := 'Vesper Rosé';
   Choices[3].Caption := 'Vesper Lame';
-  Frame := TPanel.Create(Gallery);
-  Frame.Parent := Gallery;
-  Frame.ParentBackground := False;
-  Frame.BevelOuter := bvNone;
-  Frame.StyleElements := [];
-  Frame.Color := Gold;
-  Preview := TBitmapImage.Create(Frame);
-  Preview.Parent := Frame;
-  Preview.Stretch := True;
-  Preview.Cursor := crHand;
-  Preview.OnClick := @CycleSkin;
-  Choices[InitialSkin].Checked := True;
-  ShowSkin(InitialSkin);
-  for I := 0 to 3 do Choices[I].OnClick := @ChooseSkin;
-  ActionButton(Gallery, 18, 445, CustomMessage('Previous'), False);
+  Choices[4].Caption := 'Vesper Déchue';
+  Choices[5].Caption := 'Séraphine Lame';
+  SkinIndex := InitialSkin;
+  GallerySelection := LabelText(Gallery, Choices[InitialSkin].Caption,225,467,364,30,15,True,False);
+  GalleryBack := ActionButton(Gallery, 18, 458, CustomMessage('Previous'), False);
   if SameVersion then begin
-    ContinueAction := ActionButton(Gallery,600,445,CustomMessage('Apply'),True);
+    ContinueAction := ActionButton(Gallery,600,458,CustomMessage('Apply'),True);
     ContinueAction.OnClick := @ApplyOnly;
-  end else ContinueAction := ActionButton(Gallery,600,445,CustomMessage('ContinueSetup'),True);
+  end else ContinueAction := ActionButton(Gallery,600,458,CustomMessage('ContinueSetup'),True);
   Review := ScreenPanel;
   Header(Review);
   if Existing then LabelText(Review, MaintenanceTitle,34,76,750,56,30,False,True)
@@ -703,25 +1010,7 @@ begin
   if Existing then FileName := MaintenanceTitle else FileName := CustomMessage('BeginSetup');
   ActionButton(Review,604,445,FileName,True);
 
-  Progress := ScreenPanel;
-  Header(Progress);
-  LabelText(Progress,CustomMessage('Installing'),36,92,640,50,31,False,True);
-  PercentLabel := LabelText(Progress,'0 %',660,92,120,50,26,True,True);
-  Track := TPanel.Create(Progress);
-  Track.Parent := Progress;
-  Track.BevelOuter := bvNone; Track.ParentBackground := False; Track.StyleElements := [];
-  Track.Color := $403D3C;
-  Track.SetBounds(X(36),Y(166),X(740),Y(7));
-  Fill := TPanel.Create(Track);
-  Fill.Parent := Track; Fill.BevelOuter := bvNone; Fill.ParentBackground := False;
-  Fill.StyleElements := []; Fill.Color := Gold;
-  Fill.SetBounds(0,0,1,Track.Height);
-  TaskLabel := LabelText(Progress,CustomMessage('Files'),36,219,740,42,20,False,True);
-  Detail := LabelText(Progress,'{#AppName}',36,268,740,65,15,False,False);
-  Detail.Font.Color := $C4C2C1;
-  CancelAction := ActionButton(Progress,604,445,SetupMessage(msgButtonCancel),False);
-  CancelAction.OnClick := @CancelSetup;
-
+  CreateProgress;
   Finished := ScreenPanel;
   Header(Finished);
   LabelText(Finished,CustomMessage('Ready'),26,174,762,65,32,True,True);
@@ -730,18 +1019,13 @@ begin
 end;
 
 procedure CurPageChanged(CurPageID: Integer);
-var W, H: Integer;
 begin
   if WizardSilent then begin
-    // /SILENT shows Inno's native progress gauge. /VERYSILENT stays hidden.
-    if (CurPageID = wpInstalling) and RestartVisible then begin
-      // Undo the gallery enlargement (WizardSizePercent) for this page only.
-      W := WizardForm.ClientWidth * 100 div 150;
-      H := WizardForm.ClientHeight * 100 div 140;
-      WizardForm.Left := WizardForm.Left + (WizardForm.ClientWidth - W) div 2;
-      WizardForm.Top := WizardForm.Top + (WizardForm.ClientHeight - H) div 2;
-      WizardForm.ClientWidth := W;
-      WizardForm.ClientHeight := H;
+    if Progress = nil then Exit;
+    Progress.Visible := CurPageID = wpInstalling;
+    if Progress.Visible then begin
+      Progress.BringToFront;
+      StartFiles;
       UpdateCaption := '{#AppName} · ' + CustomMessage('Updating');
       LastUpdatePercent := -1;
       WizardForm.Caption := UpdateCaption;
@@ -752,6 +1036,8 @@ begin
   end;
   StopAnimation;
   Hero.Visible := CurPageID = Intro.ID;
+  if (CurPageID <> Appearance.ID) and (GalleryExtra > 0) then SizeGallery(False);
+  if CurPageID = Appearance.ID then SizeGallery(True);
   Gallery.Visible := CurPageID = Appearance.ID;
   Review.Visible := CurPageID = wpReady;
   Progress.Visible := CurPageID = wpInstalling;
@@ -768,7 +1054,7 @@ begin
   end;
   if Gallery.Visible then Gallery.BringToFront;
   if Review.Visible then Review.BringToFront;
-  if Progress.Visible then Progress.BringToFront;
+  if Progress.Visible then begin Progress.BringToFront; StartFiles; end;
   if Finished.Visible then begin
     if RebootPending then begin
       FinishNote.Caption := CustomMessage('DriverRestart');
@@ -780,24 +1066,20 @@ begin
 end;
 
 procedure CurInstallProgressChanged(CurProgress, MaxProgress: Integer);
-var N: Integer; FileName: String;
+var N: Integer;
 begin
   if MaxProgress <= 0 then Exit;
   N := Round(100.0 * CurProgress / MaxProgress);
+  if (Progress <> nil) and (Phase < 6) and (N > 99) then N := 99;
   if WizardSilent then begin
     if (UpdateCaption <> '') and (N <> LastUpdatePercent) then begin
       WizardForm.Caption := UpdateCaption + '  ' + IntToStr(N) + ' %';
       LastUpdatePercent := N;
     end;
-    Exit;
   end;
+  if Progress = nil then Exit;
   PercentLabel.Caption := IntToStr(N)+' %';
   Fill.Width := Track.Width * N div 100;
-  FileName := ExtractFileName(WizardForm.FilenameLabel.Caption);
-  if Pos('Sources\',WizardForm.FilenameLabel.Caption)>0 then TaskLabel.Caption := CustomMessage('Sources')
-  else if CompareText(FileName,'rnnoise_mono.dll')=0 then TaskLabel.Caption := CustomMessage('Filter')
-  else TaskLabel.Caption := CustomMessage('Files');
-  Detail.Caption := FileName;
 end;
 
 function SaveLanguage: Boolean;
@@ -826,6 +1108,12 @@ end;
 procedure CurStepChanged(Step: TSetupStep);
 var OldPath, OldCmd: String;
 begin
+  if (Step = ssPostInstall) and (Progress <> nil) then begin
+    if UpdateCaption <> '' then WizardForm.Caption := UpdateCaption + '  100 %';
+    PercentLabel.Caption := '100 %';
+    Fill.Width := Track.Width;
+    SetPhase(6);
+  end;
   if (Step = ssPostInstall) and FileExists(ExpandConstant('{app}\Hushfin.exe')) then begin
     DeleteFile(ExpandConstant('{userprograms}\Hushfin.lnk'));
     DeleteFile(ExpandConstant('{app}\Hushfin.exe'));

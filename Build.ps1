@@ -45,6 +45,10 @@ function New-SourceBundle {
             if($part -notin "lace","mark"){$files+="assets/themes/$skin-$part-96.png"}
         }
     }
+    foreach($skin in 'vesper-dechue','seraphine-lame'){
+        $files+=@("docs/readme/$skin.png","docs/readme/$skin-en.png")
+        foreach($part in '0','20','40','60','80','100','wings'){$files+="assets/themes/$skin-$part.png"}
+    }
     foreach($part in 'wing','halo','bow','dial','fill'){$files+="assets/themes/seraphine-motion-$part.png"}
     $bundle=Join-Path $stage 'AppSource.zip'
     $zip=[IO.Compression.ZipFile]::Open($bundle,'Create')
@@ -75,8 +79,8 @@ function New-SkinPreview {
         if(!$process.WaitForExit(30000)){ $process.Kill(); throw 'Aperçu bloqué' }
         if($process.ExitCode -ne 0){throw "Aperçu en échec : $($process.ExitCode)"}
     } finally {$process.Dispose()}
-    foreach($skin in 'orbit','seraphine','vesper-rose','vesper-lame'){
-        $width,$height=if($skin -eq 'orbit'){410,275}else{510,378}
+    foreach($skin in 'orbit','seraphine','vesper-rose','vesper-lame','vesper-dechue','seraphine-lame'){
+        $width,$height=if($skin -eq 'orbit'){410,275}elseif($skin -in 'vesper-dechue','seraphine-lame'){510,526}else{510,378}
         foreach($code in 'fr','en','es','de','it','pt','tr'){
             $name=if($skin -eq 'orbit'){
                 if($code -eq 'fr'){'default'}else{$code}
@@ -150,7 +154,7 @@ try {
     New-SourceBundle
     & $Compiler -q installer/Setup.iss
     if($LASTEXITCODE){throw 'Compilation Inno Setup'}
-    Get-FileHash releases/MicFilter-1.7.1-direct/MicFilter-Setup.exe
+    Get-FileHash releases/MicFilter-1.8.0-direct/MicFilter-Setup.exe
 } finally {
     try { if($cleanStage){Remove-GeneratedTree $stage} } finally { Pop-Location }
 }

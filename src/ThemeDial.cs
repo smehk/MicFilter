@@ -15,6 +15,7 @@ partial class Host
 
         bool LinearLevel(Point point)
         {
+            if (Skin >= 4) return VerticalLevel(point);
             var p = Logical(point);
             bool blade = Skin == 3;
             if (!dragging && !(blade ? new RectangleF(32, 178, 616, 190) :
@@ -27,6 +28,7 @@ partial class Host
 
         void InvalidateMeter()
         {
+            if (Skin >= 4) { Invalidate(new Rectangle(Width*3/5,Height*2/3,Width*2/5,Height/6)); return; }
             int y = Skin switch { 1 => 316, 2 => 184, _ => 144 };
             int half = Skin == 3 ? 143 : 37;
             Invalidate(Rectangle.Ceiling(new RectangleF((340-half)*Width/680f,
@@ -39,13 +41,15 @@ partial class Host
             double x = index == 1 ? 340+114*Math.Sin(a) : index == 2 ? 340 : 630-value*3.75;
             double y = index == 1 ? 249-114*Math.Cos(a) : index == 2 ? 363-value*2.45 : 240;
             var click = new System.Windows.Forms.MouseEventArgs(System.Windows.Forms.MouseButtons.Left,1,
-                (int)Math.Round(x*Width/680),(int)Math.Round((y-80)*Height/SceneHeight),0);
+                index >= 4 ? Width/2 : (int)Math.Round(x*Width/680),
+                index >= 4 ? (int)Math.Round((527-value*2.5-VerticalTop)*Height/VerticalHeight) : (int)Math.Round((y-80)*Height/SceneHeight),0);
             OnMouseDown(click);
             OnMouseUp(click);
         }
 
         void DrawTheme(Graphics g, Panel4 panel)
         {
+            if (Skin >= 4) { DrawVertical(g,panel); return; }
             bool satin = panel.skin == 1, blade = panel.skin == 3;
             if (!movingArt || !satin)
                 g.DrawImageUnscaled(panel.art.Frame(movingArt ? 0 : level,ClientSize),0,0);

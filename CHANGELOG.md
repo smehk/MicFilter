@@ -1,5 +1,11 @@
 # Historique
 
+## 1.8.0 · Six apparences
+
+- Vesper Déchue et Séraphine Lame ajoutent deux commandes verticales avec ailes animées et coulées rouges.
+- La galerie affiche les six aperçus sur trois rangées. L’installation manuelle indique les étapes réelles de vérification, de copie et de configuration.
+- MicFilter affiche la progression du téléchargement et de la vérification dans sa propre fenêtre. Le remplacement des fichiers se fait silencieusement après la fermeture du moteur audio.
+
 ## 1.7.1 · Animations natives
 
 - Vesper Rosé et Vesper Lame retrouvent une jauge continue. Le liquide oscille puis se stabilise, la goutte reste suspendue et les reflets suivent le métal.

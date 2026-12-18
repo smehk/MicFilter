@@ -19,7 +19,7 @@ partial class Host
             movingArt = now >= 0 && Skin != 0;
             seconds = movingArt ? now : 0;
             if (!movingArt || motion.Enabled) return;
-            if (Skin == 1) Invalidate();
+            if (Skin == 1 || Skin >= 4) Invalidate();
             else if (Skin == 2) Invalidate(new Rectangle(Width/4,0,Width*3/4,Height));
             else Invalidate(new Rectangle(Width/3,Height/3,Width*2/3,Height/2));
         }
