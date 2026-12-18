@@ -10,18 +10,40 @@ MicFilter traite le son sur votre processeur, sans compte ni carte graphique dé
 
 <p align="center"><img src="docs/readme/signal.svg" width="960" alt="Microphone → MicFilter → Discord, OBS ou un jeu"></p>
 
+<p align="center">Dans Discord, OBS ou votre jeu, choisissez <strong>MicFilter (MicFilter)</strong> comme microphone.</p>
+
+## Quatre thèmes dans un seul installeur
+
+Choisissez un thème à l’installation ou changez-en à tout moment dans **Paramètres → Apparence**. Les quatre utilisent le même moteur audio. Vous conservez votre micro et votre niveau de réduction du bruit.
+
 <table align="center">
 <tr>
-<td width="50%" align="center"><img src="docs/readme/orbit.png" width="410" alt="Micro USB avec réduction du bruit à 100 %"><br><strong>Choisissez votre micro</strong><br><sub>Réglez la réduction à la molette sur le cadran.</sub></td>
-<td width="50%" align="center"><img src="docs/apercus/settings-fr.png" width="410" alt="Paramètres avec les boutons Parler 5 s, Avant et Après"><br><strong>Écoutez la différence</strong><br><sub>Comparez les mêmes cinq secondes avec et sans filtre.</sub></td>
+<td width="50%" align="center" valign="middle">
+<strong>Orbit</strong><br>
+<img src="docs/readme/orbit.png" width="410" alt="Cadran compact sur fond graphite"><br>
+<sub>Cliquez sur une graduation ou tournez le cadran.</sub>
+</td>
+<td width="50%" align="center" valign="middle">
+<strong>Séraphine Satin</strong><br>
+<img src="docs/readme/seraphine.png" width="410" alt="Anneau rose entouré d’ailes blanches"><br>
+<sub>Faites glisser le petit nœud le long de l’anneau.</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="middle">
+<strong>Vesper Rosé</strong><br>
+<img src="docs/readme/vesper-rose.png" width="410" alt="Jauge circulaire rouge sur fond noir"><br>
+<sub>Glissez vers le haut pour renforcer le filtre.</sub>
+</td>
+<td width="50%" align="center" valign="middle">
+<strong>Vesper Lame</strong><br>
+<img src="docs/readme/vesper-lame.png" width="410" alt="Lame graduée de 100 à 0 %"><br>
+<sub>Glissez vers la gauche pour renforcer le filtre.</sub>
+</td>
 </tr>
 </table>
 
-<p align="center"><img src="docs/readme/seraphine.png" width="32%" alt="Séraphine Satin"> <img src="docs/readme/vesper-rose.png" width="32%" alt="Vesper Rosé"> <img src="docs/readme/vesper-lame.png" width="32%" alt="Vesper Lame"></p>
-
-Choisissez **Orbit**, **Séraphine Satin**, **Vesper Rosé** ou **Vesper Lame** à l’installation ou dans **Paramètres → Apparence**. Utilisez la molette sur tous les thèmes. Sur Vesper Rosé, faites glisser le niveau verticalement. Sur Vesper Lame, déplacez-vous vers la gauche pour renforcer le filtre.
-
-<p align="center">Dans Discord, OBS ou votre jeu, sélectionnez <strong>MicFilter (MicFilter)</strong> comme entrée audio.</p>
+Vous préférez la molette ? Survolez le cadran ou la lame et faites défiler pour régler le filtre par paliers de 20 %.
 
 ## Installer MicFilter
 
@@ -30,10 +52,24 @@ Choisissez **Orbit**, **Séraphine Satin**, **Vesper Rosé** ou **Vesper Lame** 
 > [!IMPORTANT]
 > La mise à jour a été testée avec le pilote déjà présent. La première installation sur un PC vierge reste à valider. L’installeur et son assistant d’élévation ne sont pas signés. Le pilote signé par Microsoft peut affecter les concentrateurs USB 3 et reste installé après la désinstallation de MicFilter. [Détails sur le pilote](docs/Controle-USB.md)
 
-1. Lancez **MicFilter-Setup.exe** et choisissez la langue. Si le pilote manque, Windows demandera une autorisation administrateur. Un redémarrage peut être nécessaire.
-2. Ouvrez MicFilter et sélectionnez votre micro physique. Essayez **100 %** puis descendez à **80 %** si le début des mots s’entend mal.
-3. Ouvrez **Paramètres → Tester ma voix**. Parlez, faites une pause et tapez quelques mots au clavier. Écoutez **Avant** puis **Après** au casque.
-4. Vérifiez l’entrée de votre application vocale avant de rejoindre un appel. Windows peut sélectionner automatiquement le micro virtuel par défaut.
+Lancez **MicFilter-Setup.exe**, puis choisissez votre langue et votre thème. Si le pilote manque, Windows demandera une autorisation administrateur. Un redémarrage peut être nécessaire.
+
+### Régler votre microphone
+
+<table align="center">
+<tr>
+<td width="44%" align="center"><img src="docs/apercus/settings-fr.png" width="410" alt="Paramètres avec Apparence et Tester ma voix"></td>
+<td width="56%">
+
+**1. Choisissez votre micro** dans MicFilter. Commencez à 80 % et ajustez le filtre en parlant.
+
+**2. Écoutez votre voix** dans **Paramètres → Tester ma voix**. Parlez pendant cinq secondes en tapant au clavier. Comparez **Avant** et **Après** au casque.
+
+**3. Ouvrez votre application vocale** et vérifiez que l’entrée sélectionnée est **MicFilter (MicFilter)**. Windows peut changer automatiquement le micro par défaut.
+
+</td>
+</tr>
+</table>
 
 ## Bon à savoir
 
@@ -42,7 +78,7 @@ Choisissez **Orbit**, **Séraphine Satin**, **Vesper Rosé** ou **Vesper Lame** 
 <details>
 <summary><strong>Que montre le cadran ?</strong></summary>
 
-Le pourcentage indique la réduction choisie, par pas de 20 %. L’arc intérieur suit le son transmis au micro virtuel. Un bruit entièrement filtré ne le fait pas bouger. Discord peut appliquer son propre seuil de détection.
+Le pourcentage indique la réduction choisie, par pas de 20 %. Le niveau sonore transmis au micro virtuel apparaît sur l’arc intérieur d’Orbit ou sur les petites barres des autres thèmes. Un bruit entièrement filtré ne fait pas bouger cet indicateur. Discord peut appliquer son propre seuil de détection.
 
 **Son brut** désactive le filtre. Le micro reste ouvert. Cliquez de nouveau pour retrouver le réglage précédent.
 

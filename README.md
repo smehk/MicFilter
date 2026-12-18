@@ -10,18 +10,40 @@ MicFilter runs locally on your CPU. No account or dedicated GPU required.</p>
 
 <p align="center"><img src="docs/readme/signal-en.svg" width="960" alt="Your microphone → MicFilter → Discord, OBS or a game"></p>
 
+<p align="center">In Discord, OBS or your game, select <strong>MicFilter (MicFilter)</strong> as your microphone.</p>
+
+## Four themes, one installer
+
+Choose a theme during setup or switch anytime in **Settings → Appearance**. All four use the same audio engine and keep your microphone and noise reduction settings.
+
 <table align="center">
 <tr>
-<td width="50%" align="center"><img src="docs/readme/orbit-en.png" width="410" alt="USB microphone with noise reduction at 100%"><br><strong>Choose your microphone</strong><br><sub>Scroll over the dial to adjust noise reduction.</sub></td>
-<td width="50%" align="center"><img src="docs/readme/settings-en.png" width="410" alt="Settings with Speak for 5 s, Before and After controls"><br><strong>Hear the difference</strong><br><sub>Compare the same five seconds with and without the filter.</sub></td>
+<td width="50%" align="center" valign="middle">
+<strong>Orbit</strong><br>
+<img src="docs/readme/orbit-en.png" width="410" alt="Compact dial on a graphite background"><br>
+<sub>Click a tick mark or turn the dial.</sub>
+</td>
+<td width="50%" align="center" valign="middle">
+<strong>Séraphine Satin</strong><br>
+<img src="docs/readme/seraphine-en.png" width="410" alt="Pink ring framed by white wings"><br>
+<sub>Drag the small bow around the ring.</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="middle">
+<strong>Vesper Rosé</strong><br>
+<img src="docs/readme/vesper-rose-en.png" width="410" alt="Circular red liquid gauge on a black background"><br>
+<sub>Drag up to increase noise reduction.</sub>
+</td>
+<td width="50%" align="center" valign="middle">
+<strong>Vesper Lame</strong><br>
+<img src="docs/readme/vesper-lame-en.png" width="410" alt="Blade marked from 100% to 0%"><br>
+<sub>Drag left along the blade to increase noise reduction.</sub>
+</td>
 </tr>
 </table>
 
-<p align="center"><img src="docs/readme/seraphine-en.png" width="32%" alt="Séraphine Satin"> <img src="docs/readme/vesper-rose-en.png" width="32%" alt="Vesper Rosé"> <img src="docs/readme/vesper-lame-en.png" width="32%" alt="Vesper Lame"></p>
-
-Pick **Orbit**, **Séraphine Satin**, **Vesper Rosé** or **Vesper Lame** during setup or under **Settings → Appearance**. Scroll on any theme. Drag vertically on Vesper Rosé or toward the left on Vesper Lame to increase suppression.
-
-<p align="center">In Discord, OBS or your game, select <strong>MicFilter (MicFilter)</strong> as the input device.</p>
+Prefer the mouse wheel? Scroll over any of the four controls to adjust noise reduction in 20% steps.
 
 ## Install MicFilter
 
@@ -30,10 +52,24 @@ Pick **Orbit**, **Séraphine Satin**, **Vesper Rosé** or **Vesper Lame** during
 > [!IMPORTANT]
 > Upgrades have been tested with the driver already installed. A first install on a clean PC is still unverified. The installer and its elevation helper are unsigned. The Microsoft-signed driver may affect USB 3 hubs and stays installed after you uninstall MicFilter. [Driver details (FR)](docs/Controle-USB.md)
 
-1. Run **MicFilter-Setup.exe** and choose a language. Windows will ask for administrator approval if the driver is missing. You may need to restart.
-2. Open MicFilter and pick your physical microphone. Try **100%** first. If words lose their first syllable, try **80%**.
-3. Open **Settings → Test my voice**. Say a few words, pause and type. Use headphones to compare **Before** and **After**.
-4. Check your voice app’s input before joining a call. Windows may automatically switch your default microphone to MicFilter.
+Run **MicFilter-Setup.exe** and choose your language and theme. Windows will ask for administrator approval if the driver is missing. You may need to restart.
+
+### Set up your microphone
+
+<table align="center">
+<tr>
+<td width="44%" align="center"><img src="docs/readme/settings-en.png" width="410" alt="Settings with Appearance and Test my voice"></td>
+<td width="56%">
+
+**1. Choose your microphone** in MicFilter. Start at 80% and adjust the filter as you speak.
+
+**2. Listen to your voice** under **Settings → Test my voice**. Speak for five seconds while typing. Compare **Before** and **After** with headphones.
+
+**3. Open your voice app** and check that **MicFilter (MicFilter)** is selected as the input. Windows may switch your default microphone automatically.
+
+</td>
+</tr>
+</table>
 
 ## Good to know
 
@@ -42,7 +78,7 @@ Pick **Orbit**, **Séraphine Satin**, **Vesper Rosé** or **Vesper Lame** during
 <details>
 <summary><strong>What does the dial show?</strong></summary>
 
-The percentage sets noise reduction in 20% steps. The inner arc shows the sound reaching the virtual microphone. A fully filtered click won’t move it. Discord may apply its own voice activity threshold.
+The percentage sets noise reduction in 20% steps. The inner arc on Orbit and the small audio bars on the other themes show the sound reaching the virtual microphone. A fully filtered click won’t register. Discord may apply its own voice activity threshold.
 
 **Raw audio** turns off filtering. Your microphone stays live. Click again to restore your previous setting.
 
