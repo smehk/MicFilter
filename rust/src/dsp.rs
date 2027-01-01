@@ -239,7 +239,7 @@ impl<'m> Pipe<'m> {
     /// `level` : réduction du bruit, de 0 à 100.
     pub fn new(module: &'m Module, level: i32, options: Options) -> Result<Self, String> {
         let effect = Effect::new(module)?;
-        effect.param(0, if options.legacy { 0.68 } else { 0.50 });
+        effect.param(0, if options.legacy { 0.68 } else { 0.95 });
         let applied = level as f32;
         effect.param(3, applied / 100.0);
         Ok(Self {
