@@ -1,5 +1,11 @@
 # Historique
 
+## 2.0.0 · Réécriture en Rust
+
+- MicFilter est réécrit en Rust. Même fenêtre, mêmes thèmes, mêmes réglages ; l’application passe de 128 à 13 Mo et ne demande plus .NET. La mise à niveau retire les anciens fichiers.
+- Réduction du bruit plus forte : le seuil de détection de la voix passe de 0,50 à 0,95. Les bruits entre les mots sont mieux coupés. La voix d’une personne proche reste audible.
+- Sur Vesper Déchue et Séraphine Lame, chaque aile pivote à l’épaule, les plumes frémissent séparément et l’auréole flotte à part.
+
 ## 1.8.0 · Six apparences
 
 - Vesper Déchue et Séraphine Lame ajoutent deux commandes verticales avec ailes animées et coulées rouges.

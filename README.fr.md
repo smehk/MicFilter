@@ -5,8 +5,8 @@
 <p align="center"><strong>Atténuez les bruits de clavier et de ventilation pendant vos appels, vos parties et vos streams.</strong><br>
 MicFilter traite le son sur votre processeur, sans compte ni carte graphique dédiée.</p>
 
-<p align="center"><a href="https://github.com/smehk/MicFilter/releases/download/v1.8.0/MicFilter-Setup.exe"><img src="docs/readme/setup-fr.svg" width="338" alt="Télécharger pour Windows x64"></a><br>
-<sub><a href="https://github.com/smehk/MicFilter/releases/tag/v1.8.0">Préversion 1.8.0</a> · Windows x64 · 6 apparences · 7 langues · Pilote USB inclus</sub></p>
+<p align="center"><a href="https://github.com/smehk/MicFilter/releases/download/v2.0.0/MicFilter-Setup.exe"><img src="docs/readme/setup-fr.svg" width="338" alt="Télécharger pour Windows x64"></a><br>
+<sub><a href="https://github.com/smehk/MicFilter/releases/tag/v2.0.0">Préversion 2.0.0</a> · Windows x64 · 6 apparences · 7 langues · Pilote USB inclus</sub></p>
 
 <p align="center"><img src="docs/readme/signal.svg" width="960" alt="Microphone → MicFilter → Discord, OBS ou un jeu"></p>
 

@@ -2,11 +2,12 @@
 [CmdletBinding(DefaultParameterSetName='Sign')]
 param(
     [Parameter(Mandatory,ParameterSetName='Sign')][string]$Setup,
-    [Parameter(Mandatory,ParameterSetName='Init')][switch]$Initialize
+    [Parameter(Mandatory,ParameterSetName='Init')][switch]$Initialize,
+    [string]$Key
 )
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
-$key=Join-Path $root 'builds/update-key.dpapi'
+if(!$Key){$Key=Join-Path $root 'builds/update-key.dpapi'}
 $rsa=[Security.Cryptography.RSA]::Create(3072)
 try {
     if ($Initialize) {
@@ -20,8 +21,8 @@ try {
     $private=[Security.Cryptography.ProtectedData]::Unprotect([IO.File]::ReadAllBytes($key),$null,'CurrentUser')
     try { $rsa.ImportPkcs8PrivateKey($private,[ref]$null) } finally { [Array]::Clear($private) }
     $publicKey=[Convert]::ToBase64String($rsa.ExportSubjectPublicKeyInfo())
-    if (!(Get-Content "$root/src/Updates.cs" -Raw).Contains('"' + $publicKey + '"')) { throw 'Wrong release key' }
-    $version=([xml](Get-Content "$root/src/MicFilter.csproj" -Raw)).Project.PropertyGroup.Version
+    if (!(Get-Content "$root/rust/src/update.rs" -Raw).Contains('"' + $publicKey + '"')) { throw 'Wrong release key' }
+    $version=[regex]::Match((Get-Content "$root/rust/Cargo.toml" -Raw),'(?m)^version = "([^"]+)"').Groups[1].Value
     $exe=Get-Item -LiteralPath $Setup
     if ($exe.Name -cne 'MicFilter-Setup.exe' -or $exe.Length -gt 200MB -or $exe.Length -lt 1MB -or
         $version -notmatch '^\d+\.\d+\.\d+$' -or $exe.Directory.Name -cne "MicFilter-$version-direct") { throw 'Check release path, name and size' }

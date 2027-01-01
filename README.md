@@ -5,8 +5,8 @@
 <p align="center"><strong>Keep keyboard clicks and fan noise out of calls, games and streams.</strong><br>
 MicFilter runs locally on your CPU. No account or dedicated GPU required.</p>
 
-<p align="center"><a href="https://github.com/smehk/MicFilter/releases/download/v1.8.0/MicFilter-Setup.exe"><img src="docs/readme/setup-en.svg" width="306" alt="Download for Windows x64"></a><br>
-<sub><a href="https://github.com/smehk/MicFilter/releases/tag/v1.8.0">v1.8.0 prerelease</a> · Windows x64 · 6 themes · 7 languages · USB driver included</sub></p>
+<p align="center"><a href="https://github.com/smehk/MicFilter/releases/download/v2.0.0/MicFilter-Setup.exe"><img src="docs/readme/setup-en.svg" width="306" alt="Download for Windows x64"></a><br>
+<sub><a href="https://github.com/smehk/MicFilter/releases/tag/v2.0.0">v2.0.0 prerelease</a> · Windows x64 · 6 themes · 7 languages · USB driver included</sub></p>
 
 <p align="center"><img src="docs/readme/signal-en.svg" width="960" alt="Your microphone → MicFilter → Discord, OBS or a game"></p>
 
