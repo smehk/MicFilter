@@ -40,7 +40,7 @@ foreach ($path in $builds, $cache, $folder, $output) {
 }
 if (!(Test-Path -LiteralPath $folder)) {
     if (!$Fetch) { throw 'Paquet absent. Utiliser pwsh -File tools/PrepareController.ps1 -Fetch avec Python 3.' }
-    $python = (Get-Command python -CommandType Application -ErrorAction Stop).Source
+    $python = @(Get-Command python -CommandType Application -ErrorAction Stop)[0].Source
     [void][IO.Directory]::CreateDirectory($cache)
     $scratch = Join-Path $cache ("extract-" + [guid]::NewGuid().ToString('N'))
     $archive = Join-Path $scratch 'upstream.bin'
