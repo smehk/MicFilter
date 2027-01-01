@@ -18,7 +18,6 @@ sha2 = "0.10"
 getrandom = "0.2"
 windows-core = "0.58"
 base64 = "0.22"
-rsa = "0.9"
 
 [dependencies.windows]
 version = "0.58"
@@ -41,6 +40,7 @@ features = [
     "Win32_NetworkManagement_IpHelper",
     "Win32_Networking_WinSock",
     "Win32_Security",
+    "Win32_Security_Cryptography",
     "Win32_Storage_FileSystem",
     "Win32_System_Com",
     "Win32_System_Com_StructuredStorage",
