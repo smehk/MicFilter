@@ -33,3 +33,13 @@ jobs:
           FROM: ${{ inputs.from }}
           TO: ${{ inputs.to }}
         run: ./tests/Upgrade.ps1 -From $env:FROM -To $env:TO
+      - name: Automatic update
+        shell: pwsh
+        env:
+          FROM: ${{ inputs.from }}
+          TO: ${{ inputs.to }}
+        run: |
+          $u = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\RNNoise4_is1').UninstallString.Trim('"')
+          Start-Process $u -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+          Start-Sleep -Seconds 15
+          ./tests/Upgrade.ps1 -From $env:FROM -To $env:TO -Auto

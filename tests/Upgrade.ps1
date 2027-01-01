@@ -1,7 +1,7 @@
 #requires -Version 7.0
 # Mise à niveau silencieuse d'une version publiée vers une autre. Pour une machine jetable
 # (GitHub Actions) : installe MicFilter et son pilote.
-param([string]$From='1.8.0', [string]$To='2.0.0')
+param([string]$From='1.8.0', [string]$To='2.0.0', [switch]$Auto)
 $ErrorActionPreference='Stop'
 if($env:GITHUB_ACTIONS -ne 'true'){ throw 'Réservé à une machine de test jetable.' }
 $key='HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\RNNoise4_is1'
@@ -22,6 +22,20 @@ function Install([string]$version, [string[]]$extra) {
 $folder=(Install $From @())[-1]
 "$From : $((Get-ChildItem $folder -File).Count) fichiers"
 Get-Process MicFilter -ErrorAction SilentlyContinue | Stop-Process
+if($Auto){
+    # La version installée doit trouver, télécharger et installer la suivante sans aide.
+    Start-Process (Join-Path $folder 'MicFilter.exe') -WorkingDirectory $folder
+    $limit=(Get-Date).AddMinutes(6)
+    while((Get-ItemProperty $key).DisplayVersion -ne $To){
+        if((Get-Date) -gt $limit){ throw "La $From ne s'est pas mise à jour toute seule" }
+        Start-Sleep -Seconds 5
+    }
+    Start-Sleep -Seconds 30
+    $app=Get-Process MicFilter -ErrorAction SilentlyContinue
+    "Mise à jour automatique $From vers $To réussie ; relancée : $([bool]$app) ; fichiers : $((Get-ChildItem $folder -File).Count)"
+    $app | Stop-Process
+    return
+}
 # Les mêmes options que la mise à jour automatique.
 $folder=(Install $To @('/MFINLINE=1','/NOCLOSEAPPLICATIONS','/NORESTARTAPPLICATIONS','/MFRESTART=tray'))[-1]
 $left=@(Get-ChildItem $folder -File | Where-Object Name -notmatch '^(MicFilter\.exe|rnnoise_mono\.dll|unins.*)$')
