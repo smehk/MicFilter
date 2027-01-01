@@ -5,8 +5,8 @@
 <p align="center"><strong>Keep keyboard clicks and fan noise out of calls, games and streams.</strong><br>
 MicFilter runs locally on your CPU. No account or dedicated GPU required.</p>
 
-<p align="center"><a href="https://github.com/smehk/MicFilter/releases/download/v1.8.0/MicFilter-Setup.exe"><img src="docs/readme/setup-en.svg" width="306" alt="Download for Windows x64"></a><br>
-<sub><a href="https://github.com/smehk/MicFilter/releases/tag/v1.8.0">v1.8.0 prerelease</a> · Windows x64 · 6 themes · 7 languages · USB driver included</sub></p>
+<p align="center"><a href="https://github.com/smehk/MicFilter/releases/download/v2.0.0/MicFilter-Setup.exe"><img src="docs/readme/setup-en.svg" width="306" alt="Download for Windows x64"></a><br>
+<sub><a href="https://github.com/smehk/MicFilter/releases/tag/v2.0.0">v2.0.0 prerelease</a> · Windows x64 · 6 themes · 7 languages · USB driver included</sub></p>
 
 <p align="center"><img src="docs/readme/signal-en.svg" width="960" alt="Your microphone → MicFilter → Discord, OBS or a game"></p>
 
@@ -59,7 +59,7 @@ Prefer the mouse wheel? Scroll over the dial or blade to adjust noise reduction 
 
 ## Install MicFilter
 
-**Windows 10 (1903 or later) and Windows 11, x64 only.** The offline installer includes MicFilter, .NET 10, the audio engine and the usbip-win2 0.9.8.1 driver.
+**Windows 10 (1903 or later) and Windows 11, x64 only.** The offline installer includes MicFilter, the audio engine and the usbip-win2 0.9.8.1 driver.
 
 > [!IMPORTANT]
 > Upgrades have been tested with the driver already installed. A first install on a clean PC is still unverified. The installer and its elevation helper are unsigned. The Microsoft-signed driver may affect USB 3 hubs and stays installed after you uninstall MicFilter. [Driver details (FR)](docs/Controle-USB.md)
@@ -127,12 +127,12 @@ MicFilter captures audio through WASAPI and runs RNNoise through Werman’s plug
 
 ### Build and test on Windows x64
 
-Use PowerShell 7 and the .NET 10 SDK. The first build restores dependencies from NuGet.
+Use PowerShell 7 and a current Rust toolchain. The app lives in `rust/`; `src/` keeps the earlier C# version for reference.
 
 ```powershell
 pwsh -File Build.ps1
 pwsh -File tests/Windows.ps1 -Exe builds/publish/MicFilter.exe
-dotnet run --project tests/Dsp -c Release
+cargo test --manifest-path rust/Cargo.toml
 ```
 
 Keep the files in `builds/publish` together. Packaging also requires Python 3, the x64 .NET Framework compiler and Inno Setup 7 with `ISCC.exe` on your PATH. The first package build downloads and verifies the driver.

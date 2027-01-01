@@ -40,7 +40,8 @@ unsafe partial class Host
     static void Setup()
     {
         Init();
-        Param(0, legacyDsp ? .68f : .50f);
+        // Seuil de voix élevé : presque rien ne passe entre les mots.
+        Param(0, legacyDsp ? .68f : .95f);
         // Werman defaults: 200 ms hold, no additional look-ahead, aligned dry/wet mix.
         applied = level;
         Param(3, applied / 100f);

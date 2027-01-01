@@ -5,7 +5,7 @@ $dest=New-Item -ItemType Directory -Path "$PSScriptRoot/../builds/results" -Forc
 $env:TEMP=$env:TMP=$dir.FullName
 $p=Start-Process (Resolve-Path $Exe).Path -WorkingDirectory $dir.FullName -ArgumentList test -PassThru -WindowStyle Hidden
 if(!$p.WaitForExit(45000)){throw "Test expiré dans $dir"}
-Copy-Item "$dir/*.png","$dir/*.log" $dest -Force
+Copy-Item "$dir/*.bmp","$dir/*.log" $dest -Force
 Get-Content "$dir/test.log"
 if($p.ExitCode -ne 0){throw "Code $($p.ExitCode) dans $dir"}
 if($dir.Parent.FullName -eq [IO.Path]::GetDirectoryName($dir.FullName) -and $dir.Name -match '^HushfinQA[0-9a-f-]{36}$'){Remove-Item -LiteralPath $dir.FullName -Recurse -Force}
