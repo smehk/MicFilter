@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading;
 using System.Runtime.InteropServices;
 using NAudio.Wave;
 
@@ -34,5 +35,29 @@ partial class Host
 
 static class Parity
 {
-    static void Main(string[] a) => Host.ParityDump(a[0], a[1], int.Parse(a[2]), int.Parse(a[3]), int.Parse(a[4]));
+    static void Main(string[] a)
+    {
+        if (a[0] == "usb") Usb();
+        else Host.ParityDump(a[0], a[1], int.Parse(a[2]), int.Parse(a[3]), int.Parse(a[4]));
+    }
+
+    // Serveur seul, sans pilote : chaque ligne lue pousse la même rampe que usb-serve.rs.
+    static void Usb()
+    {
+        var queue = new BufferedWaveProvider(WaveFormat.CreateIeeeFloatWaveFormat(48000, 2))
+        { BufferDuration = TimeSpan.FromMilliseconds(250), DiscardOnBufferOverflow = true };
+        var server = new DirectServer(new Microphone(queue, "MicFilter"));
+        Console.WriteLine(server.Bus + " " + server.Port);
+        new Thread(() =>
+        {
+            while (Console.ReadLine() != null)
+            {
+                var ramp = new float[9600];
+                for (int i = 0; i < 4800; i++) ramp[2 * i] = ramp[2 * i + 1] = (i / 2000f) - 1.1f;
+                queue.AddSamples(MemoryMarshal.AsBytes(ramp.AsSpan()).ToArray(), 0, ramp.Length * 4);
+                Console.WriteLine("ok");
+            }
+        }) { IsBackground = true }.Start();
+        server.Run();
+    }
 }

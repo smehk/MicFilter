@@ -9,6 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../src/*.cs" />
+    <Compile Include="../../src/VirtualDriver/DirectMic/*.cs" />
     <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
     <Content Include="../../dependencies/rnnoise_mono.dll" Link="rnnoise_mono.dll" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
