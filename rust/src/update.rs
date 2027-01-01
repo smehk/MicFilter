@@ -264,7 +264,7 @@ mod tests {
     fn published_manifest_is_accepted_and_tampering_refused() {
         let manifest = include_str!("../../MicFilter.update");
         let (v, _) = super::verify(manifest).expect("manifeste publié");
-        assert_eq!(v, [1, 8, 0]);
-        assert!(super::verify(&manifest.replace(" 1.8.0 ", " 999.999.999 ")).is_none());
+        assert_eq!(v, [2, 0, 0]);
+        assert!(super::verify(&manifest.replace(" 2.0.0 ", " 999.999.999 ")).is_none());
     }
 }
