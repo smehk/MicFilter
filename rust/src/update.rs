@@ -3,15 +3,15 @@
 use crate::ui::gdi::wide;
 use crate::ui::system;
 use base64::Engine as _;
-use rsa::pkcs8::DecodePublicKey;
-use rsa::{Pss, RsaPublicKey};
 use sha2::{Digest, Sha256};
 use std::ffi::c_void;
 use std::io::{Read, Write};
 use std::os::windows::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use windows::core::{w, PCWSTR};
+use windows::Win32::Foundation::{LocalFree, HLOCAL};
 use windows::Win32::Networking::WinHttp::*;
+use windows::Win32::Security::Cryptography::*;
 
 const UNINSTALL: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\RNNoise4_is1";
 const PUBLIC_KEY: &str = "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAw0bST53hGlPJ96995s9Gk7uUf+mr47PicynQx6thl0iEczqzOh4j6a+lRrULFj8+pSCYFa9qjGqMRtV8zyAyqH1bWL6xggl9tu4hl+S5H3jYf3Qyff/t/3aQOuXzJY0MkSbYd2PYJdwS1YqFKOoaTiGefyLQX+HH7JG6HAXCSO7uNOZEFnRqwBPb4GuIGVdGxroCoIfeyGoaLq3xhZL1xPZHsm1KbdGxG2MRRnINK5BRZ27UGHXkJbwYHRNkqneAtPoX7tvodQ7A3QDMcaHmohVsV3YnkkeYxP4nukACVFOQvdzXnwfeYRjIDmm0lQzQxaY4+vVOCyTlMikPkcSNkvrua+wnhHlCAik0Fa8lyhqF4WdEusIKq7yVcfDlq2n6IdZHzWz5GtRu0QFcKwZ+haLYfitBXZWeathEjbV9Lxn1qx3bs4EQgg8J11bU77NAPBY51wIu1g+s6cYGx7wggmNFNC7wHnwlgJXPVDLt7skua/RgRFhbvsi1Z0CWtKvVAgMBAAE=";
@@ -35,13 +35,51 @@ pub fn verify(manifest: &str) -> Option<([u32; 3], Vec<u8>)> {
         return None;
     }
     let decode = |s: &str| base64::engine::general_purpose::STANDARD.decode(s.trim()).ok();
-    let key = RsaPublicKey::from_public_key_der(&decode(PUBLIC_KEY)?).ok()?;
     let signed = Sha256::digest(parts[..3].join(" ").as_bytes());
-    let signature = decode(signature)?;
-    // Longueur de sel de RSASignaturePadding.Pss en .NET : celle de l'empreinte.
-    key.verify(Pss::new_with_salt::<Sha256>(32), &signed, &signature).ok()?;
+    if !signed_by(&decode(PUBLIC_KEY)?, &signed, &decode(signature)?) {
+        return None;
+    }
     let bytes = (0..32).map(|i| u8::from_str_radix(&hash[2 * i..2 * i + 2], 16).ok()).collect::<Option<_>>()?;
     Some((version(number)?, bytes))
+}
+
+/// RSA-PSS SHA-256, avec un sel de la longueur de l'empreinte comme en .NET.
+fn signed_by(key: &[u8], hash: &[u8], signature: &[u8]) -> bool {
+    // SAFETY: structure décodée et clé libérées avant de rendre la main.
+    unsafe {
+        let mut info: *mut CERT_PUBLIC_KEY_INFO = std::ptr::null_mut();
+        let mut size = 0u32;
+        if CryptDecodeObjectEx(
+            X509_ASN_ENCODING,
+            X509_PUBLIC_KEY_INFO,
+            key,
+            CRYPT_DECODE_ALLOC_FLAG,
+            None,
+            Some(&mut info as *mut _ as *mut c_void),
+            &mut size,
+        )
+        .is_err()
+        {
+            return false;
+        }
+        let mut handle = BCRYPT_KEY_HANDLE::default();
+        let imported = CryptImportPublicKeyInfoEx2(X509_ASN_ENCODING, info, Default::default(), None, &mut handle);
+        LocalFree(HLOCAL(info as *mut c_void));
+        if imported.is_err() {
+            return false;
+        }
+        let padding = BCRYPT_PSS_PADDING_INFO { pszAlgId: BCRYPT_SHA256_ALGORITHM, cbSalt: 32 };
+        let verified = BCryptVerifySignature(
+            handle,
+            Some(&padding as *const _ as *const c_void),
+            hash,
+            signature,
+            BCRYPT_PAD_PSS,
+        )
+        .is_ok();
+        let _ = BCryptDestroyKey(handle);
+        verified
+    }
 }
 
 struct Handle(*mut c_void);
