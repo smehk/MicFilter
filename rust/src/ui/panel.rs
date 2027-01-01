@@ -949,7 +949,7 @@ impl Panel {
         let time = if moving { self.slider.seconds } else { 0.0 };
         let (shown, lean, heard) = (self.slider.displayed, self.slider.lean, self.slider.transmitted);
         if let Some(art) = &mut self.art {
-            art.portrait(g, dial.x, dial.y, dial.w, dial.h, shown, time, lean);
+            art.portrait(g, dial.x, dial.y, dial.w, dial.h, shown, moving.then_some(time), lean);
         }
         g.translate(dial.x as f32, dial.y as f32);
         g.scale(dial.w as f32 / 650.0, dial.h as f32 / VERTICAL_HEIGHT);

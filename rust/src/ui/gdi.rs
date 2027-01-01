@@ -116,6 +116,42 @@ impl Bitmap {
         Graphics { raw }
     }
 
+    /// Les pixels ARGB prémultipliés, ligne par ligne.
+    pub fn read(&self) -> Vec<u32> {
+        let mut out = vec![0u32; (self.w.max(1) * self.h.max(1)) as usize];
+        self.lock(1, |line, row| {
+            // SAFETY: `row` pointe sur w pixels.
+            unsafe { std::ptr::copy_nonoverlapping(row, out[line * self.w as usize..].as_mut_ptr(), self.w as usize) }
+        });
+        out
+    }
+
+    pub fn write(&mut self, pixels: &[u32]) {
+        if pixels.len() < (self.w * self.h) as usize {
+            return;
+        }
+        self.lock(2, |line, row| {
+            // SAFETY: `row` pointe sur w pixels ; longueur de la source vérifiée.
+            unsafe { std::ptr::copy_nonoverlapping(pixels[line * self.w as usize..].as_ptr(), row, self.w as usize) }
+        });
+    }
+
+    fn lock(&self, mode: u32, mut each: impl FnMut(usize, *mut u32)) {
+        let area = Rect::new(0, 0, self.w, self.h);
+        let area = windows::Win32::Graphics::GdiPlus::Rect { X: area.x, Y: area.y, Width: area.w, Height: area.h };
+        let mut data = BitmapData::default();
+        // SAFETY: verrou rendu avant le retour ; `Scan0` et `Stride` viennent de GDI+.
+        unsafe {
+            if GdipBitmapLockBits(self.raw, &area, mode, PARGB, &mut data).0 != 0 {
+                return;
+            }
+            for line in 0..self.h as usize {
+                each(line, (data.Scan0 as *mut u8).offset(line as isize * data.Stride as isize) as *mut u32);
+            }
+            GdipBitmapUnlockBits(self.raw, &mut data);
+        }
+    }
+
     pub fn icon(&self) -> windows::Win32::UI::WindowsAndMessaging::HICON {
         let mut icon = Default::default();
         // SAFETY: image valide ; l'icône est à détruire par l'appelant.

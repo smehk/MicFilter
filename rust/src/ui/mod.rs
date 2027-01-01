@@ -7,6 +7,7 @@ pub mod panel;
 pub mod popup;
 pub mod preview;
 pub mod system;
+pub mod wings;
 mod window;
 
 pub use window::{run, signal_quit};

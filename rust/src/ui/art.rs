@@ -2,6 +2,7 @@
 
 use super::data::*;
 use super::gdi::*;
+use super::wings::Wings;
 
 pub const THEMES: [(&str, &str); 6] = [
     ("orbit", "Orbit"),
@@ -210,7 +211,9 @@ pub struct ThemeArt {
     frames: [Option<Bitmap>; 6],
     size: (i32, i32),
     trim: Option<Bitmap>,
-    wings: Option<Bitmap>,
+    wings: Option<Wings>,
+    /// Les mêmes ailes au repos (animations désactivées).
+    still: Option<Bitmap>,
     /// Couches animées de Séraphine Satin, dans l'ordre aile, halo, cadran, dentelle, nœud.
     satin: Vec<Bitmap>,
     satin_size: (i32, i32),
@@ -237,6 +240,7 @@ impl ThemeArt {
             size: (0, 0),
             trim: None,
             wings: None,
+            still: None,
             satin: Vec::new(),
             satin_size: (0, 0),
         }
@@ -338,22 +342,21 @@ impl ThemeArt {
     }
 
     /// Thèmes en hauteur : ailes qui respirent et lame qui se couvre.
-    pub fn portrait(&mut self, g: &Graphics, ox: i32, oy: i32, w: i32, h: i32, value: f64, time: f64, lean: f64) {
+    #[allow(clippy::too_many_arguments)]
+    pub fn portrait(&mut self, g: &Graphics, ox: i32, oy: i32, w: i32, h: i32, value: f64, moving: Option<f64>, lean: f64) {
         let stop = 20 * (value / 20.0).floor() as i32;
-        if !self.wings.as_ref().is_some_and(|b| b.w == w && b.h == h) {
-            self.wings = Some(self.vertical_layer("wings", w, h));
+        if !self.wings.as_ref().is_some_and(|b| b.size() == (w, h)) {
+            let layer = self.vertical_layer("wings", w, h);
+            self.wings = Some(Wings::new(&layer, self.id == "seraphine-lame"));
+            self.still = Some(layer);
         }
         let top = -half_round(w as f64 * 60.0 / 510.0);
         let height = half_round(w as f64 * 526.0 / 510.0);
         g.image_unscaled(self.trim(w, height), ox, oy + top);
-        let lift = half_round(h as f64 * ((time * 1.8).sin() * 0.007 + lean * 0.012));
-        if let Some(wings) = &self.wings {
-            if lift == 0 {
-                g.image_unscaled(wings, ox, oy);
-            } else {
-                g.interpolation(3);
-                g.image(wings, ox as f32, (oy - lift) as f32, w as f32, (h + lift * 2) as f32);
-            }
+        match (moving, &mut self.wings, &self.still) {
+            (Some(time), Some(wings), _) => g.image_unscaled(wings.frame(time, lean), ox, oy),
+            (None, _, Some(still)) => g.image_unscaled(still, ox, oy),
+            _ => {}
         }
         g.image_unscaled(self.frame(stop, w, h), ox, oy);
         if value <= stop as f64 || stop >= 100 {
