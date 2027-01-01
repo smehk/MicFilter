@@ -233,6 +233,8 @@ pub struct Pipe<'m> {
     z: Vec<f32>,
     pos: f64,
     prev: f32,
+    /// Quand il est présent, reçoit le son brut et filtré (essai vocal).
+    pub tap: Option<(Vec<f32>, Vec<f32>)>,
 }
 
 impl<'m> Pipe<'m> {
@@ -256,6 +258,7 @@ impl<'m> Pipe<'m> {
             z: vec![0.0; BLOCK],
             pos: 0.0,
             prev: 0.0,
+            tap: None,
         })
     }
 
@@ -352,6 +355,10 @@ impl<'m> Pipe<'m> {
         }
         if target == 0 {
             self.read_dry(0, n);
+        }
+        if let Some((dry, wet)) = &mut self.tap {
+            dry.extend_from_slice(&self.x[..n]);
+            wet.extend_from_slice(&self.y[..n]);
         }
         out.reserve(n * 2);
         for &v in &self.y[..n] {

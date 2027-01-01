@@ -1,6 +1,6 @@
 #define Exe "MicFilter.exe"
 #define AppName GetStringFileInfo("..\builds\publish\MicFilter.exe", "ProductName")
-#define Version "1.8.0"
+#define Version "2.0.0"
 #define ControllerHash GetSHA256OfFile("..\builds\Controller.exe")
 [Setup]
 AppId=RNNoise4
@@ -290,6 +290,9 @@ tr.Active=Sürüyor
 tr.Complete=Tamamlandı
 tr.Present=Zaten yüklü
 tr.RestartNeeded=Yeniden başlatın
+[InstallDelete]
+#include "DotNetLeftovers.iss"
+
 [Files]
 Source: "..\builds\Controller.exe"; Flags: dontcopy noencryption
 Source: "hero.bmp"; Flags: dontcopy
@@ -340,6 +343,7 @@ Source: "..\builds\publish\*"; DestDir: "{app}"; Flags: ignoreversion recursesub
 Source: "..\builds\AppSource.zip"; DestDir: "{app}\Sources"; Flags: ignoreversion; BeforeInstall: StartSources
 Source: "..\dependencies\PluginSource.zip"; DestDir: "{app}\Sources"; Flags: ignoreversion
 Source: "..\dependencies\*.txt"; DestDir: "{app}\Sources"; Flags: ignoreversion
+Source: "..\docs\Licences-Rust.md"; DestDir: "{app}\Sources"; Flags: ignoreversion
 Source: "..\docs\Licences.md"; DestDir: "{app}\Sources"; Flags: ignoreversion
 Source: "{localappdata}\RNNoise4\niveau.txt"; DestDir: "{localappdata}\Hushfin"; Flags: external skipifsourcedoesntexist onlyifdoesntexist uninsneveruninstall
 Source: "{localappdata}\RNNoise4\niveau.mic"; DestDir: "{localappdata}\Hushfin"; Flags: external skipifsourcedoesntexist onlyifdoesntexist uninsneveruninstall
@@ -852,7 +856,7 @@ begin
     end;
   end;
   if Index < 3 then Detail.Caption := 'usbip-win2 0.9.8.1'
-  else if Index = 3 then Detail.Caption := 'MicFilter · .NET · RNNoise'
+  else if Index = 3 then Detail.Caption := 'MicFilter · Rust · RNNoise'
   else if Index = 4 then Detail.Caption := CustomMessage('Sources')
   else Detail.Caption := 'MicFilter';
   CancelAction.Enabled := (Index >= 3) and (Index < 6) and WizardForm.CancelButton.Enabled;
@@ -1043,7 +1047,7 @@ begin
   Progress.Visible := CurPageID = wpInstalling;
   Finished.Visible := CurPageID = wpFinished;
   if Review.Visible then begin
-    ReviewSkin.Caption := CustomMessage('Filter')+'   ·   RNNoise     /     .NET 10     /     '+Choices[SkinIndex].Caption;
+    ReviewSkin.Caption := CustomMessage('Filter')+'   ·   RNNoise     /     Rust     /     '+Choices[SkinIndex].Caption;
     WizardForm.ActiveControl := WizardForm.NextButton;
   end;
   if Hero.Visible then begin

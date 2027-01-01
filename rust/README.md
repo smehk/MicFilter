@@ -1,13 +1,13 @@
-# Portage de MicFilter en Rust (en cours)
+# MicFilter en Rust
 
-La version C# dans `src/` reste la version publiée. Rien ici n'est livré.
+L’application complète : micro virtuel USB, filtre RNNoise, fenêtre, six thèmes, menus,
+icône près de l’horloge, essai vocal, sept langues et mises à jour signées.
 
-Fait et comparé à l'original :
-- traitement du son (`dsp.rs`) : sortie identique à l'octet près (`tests/RustParity`, 6 réglages) ;
-- micro virtuel USB (`usb.rs`) : 32 réponses sur 32 identiques (`tests/usb_parity.py`).
+```powershell
+cargo build --release --manifest-path rust/Cargo.toml
+cargo test --release --manifest-path rust/Cargo.toml
+pwsh -File Build.ps1 -Package
+```
 
-Écrit mais jamais exécuté : pilote (`driver.rs`), capture et périphériques (`engine.rs`).
-
-Reste : fenêtre et 6 thèmes animés (environ 2 500 lignes C# : Panel, Themes, Pixel, OrbitDial,
-Menus, *Motion, Vertical, ThemeDial, ListenWindow), icône de zone de notification, écoute d'essai,
-réglages, 7 langues, mises à jour et installateur.
+La version C# de `src/` reste comme référence ; `tests/RustParity` et `tests/usb_parity.py`
+comparent le son et le protocole USB des deux versions.

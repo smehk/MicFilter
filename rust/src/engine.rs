@@ -26,6 +26,8 @@ pub enum Status {
     Active,
     DriverMissing,
     MicUnavailable,
+    /// Enregistrement d'essai sans micro virtuel.
+    LocalTest,
     AudioUnavailable,
 }
 
@@ -75,6 +77,45 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|p| p.into_inner())
 }
 
+/// Cinq secondes à 48 kHz.
+const CLIP: usize = 5 * 48000;
+
+/// Essai vocal : avant et après filtrage, en mémoire seulement.
+struct Clip {
+    before: Vec<f32>,
+    after: Vec<f32>,
+    position: usize,
+    percent: i32,
+    source: String,
+}
+
+impl Clip {
+    fn ready(&self) -> bool {
+        self.position >= CLIP + dsp::ALIGNMENT
+    }
+
+    fn append(&mut self, dry: &[f32], wet: &[f32]) {
+        let pos = self.position;
+        let end = (pos + dry.len()).min(CLIP + dsp::ALIGNMENT);
+        if pos < CLIP {
+            self.before[pos..end.min(CLIP)].copy_from_slice(&dry[..end.min(CLIP) - pos]);
+        }
+        // Le filtré des 30 premières millisecondes vient d'avant le clic.
+        let from = pos.max(dsp::ALIGNMENT);
+        if end > from {
+            self.after[from - dsp::ALIGNMENT..end - dsp::ALIGNMENT].copy_from_slice(&wet[from - pos..end - pos]);
+        }
+        self.position = end;
+    }
+}
+
+#[derive(Clone, Copy, Default)]
+pub struct ClipState {
+    pub ready: bool,
+    pub seconds: f64,
+    pub percent: i32,
+}
+
 /// Ce que l'interface lit et règle.
 pub struct Shared {
     level: AtomicI32,
@@ -87,6 +128,8 @@ pub struct Shared {
     change: Event,
     /// Entrée et micro virtuel utilisés : seuls leurs changements relancent la capture.
     watched: Mutex<Option<(String, String)>>,
+    /// Essai vocal en cours ; rien n'est gardé avant le clic.
+    clip: Mutex<Option<Clip>>,
     refresh: Box<dyn Fn() + Send + Sync>,
 }
 
@@ -114,6 +157,49 @@ impl Shared {
     }
     pub fn microphone(&self) -> String {
         lock(&self.microphone).clone()
+    }
+    pub fn record(&self) {
+        *lock(&self.clip) = Some(Clip {
+            before: vec![0.0; CLIP],
+            after: vec![0.0; CLIP],
+            position: 0,
+            percent: self.level(),
+            source: self.source(),
+        });
+        if self.status() == Status::DriverMissing {
+            self.change.set();
+        }
+    }
+    /// `None` : pas d'essai, ou interrompu.
+    pub fn clip(&self) -> Option<ClipState> {
+        lock(&self.clip).as_ref().map(|c| ClipState {
+            ready: c.ready(),
+            seconds: c.position as f64 / 48000.0,
+            percent: c.percent,
+        })
+    }
+    /// Copie d'une piste de l'essai terminé.
+    pub fn track(&self, filtered: bool) -> Option<Vec<f32>> {
+        lock(&self.clip).as_ref().filter(|c| c.ready()).map(|c| if filtered { c.after.clone() } else { c.before.clone() })
+    }
+    pub fn clear_clip(&self) {
+        *lock(&self.clip) = None;
+    }
+    fn recording(&self) -> bool {
+        lock(&self.clip).as_ref().is_some_and(|c| !c.ready())
+    }
+    /// Reçoit le son du moteur ; l'essai s'arrête si le réglage change.
+    fn feed_clip(&self, dry: &[f32], wet: &[f32]) {
+        let mut slot = lock(&self.clip);
+        let Some(clip) = slot.as_mut().filter(|c| !c.ready()) else { return };
+        if clip.percent != self.level() || clip.source != self.source() {
+            *slot = None;
+        } else {
+            clip.append(dry, wet);
+        }
+    }
+    pub fn resume(&self) {
+        self.change.set();
     }
     pub fn meter(&self, on: bool) {
         self.peak.store(0, Ordering::Relaxed);
@@ -304,7 +390,8 @@ impl Drop for Route {
     }
 }
 
-fn stream(shared: &Shared, input: &IMMDevice, module: &Module, route: &Route) -> Result<(), String> {
+/// `local` : sans micro virtuel, le temps d'un essai vocal.
+fn stream(shared: &Shared, input: &IMMDevice, module: &Module, route: &Route, local: bool) -> Result<(), String> {
     const RATE: u32 = 48000;
     let format = WAVEFORMATEX {
         wFormatTag: 3, // flottant IEEE
@@ -342,6 +429,9 @@ fn stream(shared: &Shared, input: &IMMDevice, module: &Module, route: &Route) ->
         let mut started = false;
         let result = loop {
             let handles = [shared.change.0, ready.0];
+            if local && started && !shared.recording() {
+                break Ok(());
+            }
             let wait = WaitForMultipleObjects(&handles, false, if started { INFINITE } else { 5000 });
             if wait == WAIT_OBJECT_0 {
                 break Ok(());
@@ -364,16 +454,22 @@ fn stream(shared: &Shared, input: &IMMDevice, module: &Module, route: &Route) ->
                         std::slice::from_raw_parts(data, bytes)
                     };
                     out.clear();
+                    pipe.tap = shared.recording().then(Default::default);
                     pipe.feed(packet, Format { rate: RATE, channels: 1, bits: 32 }, shared.level(), &mut out);
                     capture.ReleaseBuffer(frames)?;
+                    if let Some((dry, wet)) = pipe.tap.take() {
+                        shared.feed_clip(&dry, &wet);
+                    }
                     if shared.meter.load(Ordering::Relaxed) {
                         // Les flottants positifs se comparent comme leurs bits.
                         shared.peak.fetch_max(dsp::peak(&out).to_bits(), Ordering::Relaxed);
                     }
-                    route.queue.push(&out);
+                    if !local {
+                        route.queue.push(&out);
+                    }
                     if !started && frames > 0 {
                         started = true;
-                        shared.report(Status::Active);
+                        shared.report(if local { Status::LocalTest } else { Status::Active });
                     }
                 }
                 Ok(())
@@ -383,6 +479,10 @@ fn stream(shared: &Shared, input: &IMMDevice, module: &Module, route: &Route) ->
             }
         };
         let _ = client.Stop();
+        // Un essai interrompu ne garde rien.
+        if shared.recording() {
+            shared.clear_clip();
+        }
         route.queue.clear();
         result
     }
@@ -407,8 +507,9 @@ fn session(shared: &Shared, devices: &IMMDeviceEnumerator, module: &Module, rout
     let endpoint = list.iter().find(|(e, _)| e.virtual_mic());
     *lock(&shared.watched) = input.zip(endpoint).map(|(a, b)| (a.0.id.clone(), b.0.id.clone()));
     *lock(&shared.microphone) = input.map(|(e, _)| e.label.clone()).unwrap_or_default();
+    let local = endpoint.is_none();
     let blocked = match (input, endpoint) {
-        (_, None) => Some(Status::DriverMissing),
+        (_, None) if !shared.recording() => Some(Status::DriverMissing),
         (None, _) => Some(Status::MicUnavailable),
         _ => None,
     };
@@ -418,7 +519,7 @@ fn session(shared: &Shared, devices: &IMMDeviceEnumerator, module: &Module, rout
         return Ok(());
     }
     match input {
-        Some((_, device)) => stream(shared, device, module, route),
+        Some((_, device)) => stream(shared, device, module, route, local),
         None => Ok(()),
     }
 }
@@ -460,6 +561,7 @@ impl Engine {
             quit: AtomicBool::new(false),
             change: Event::new().map_err(|e| e.to_string())?,
             watched: Mutex::default(),
+            clip: Mutex::default(),
             refresh,
         });
         let worker = shared.clone();

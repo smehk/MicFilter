@@ -59,7 +59,7 @@ Prefer the mouse wheel? Scroll over the dial or blade to adjust noise reduction 
 
 ## Install MicFilter
 
-**Windows 10 (1903 or later) and Windows 11, x64 only.** The offline installer includes MicFilter, .NET 10, the audio engine and the usbip-win2 0.9.8.1 driver.
+**Windows 10 (1903 or later) and Windows 11, x64 only.** The offline installer includes MicFilter, the audio engine and the usbip-win2 0.9.8.1 driver.
 
 > [!IMPORTANT]
 > Upgrades have been tested with the driver already installed. A first install on a clean PC is still unverified. The installer and its elevation helper are unsigned. The Microsoft-signed driver may affect USB 3 hubs and stays installed after you uninstall MicFilter. [Driver details (FR)](docs/Controle-USB.md)
@@ -127,12 +127,12 @@ MicFilter captures audio through WASAPI and runs RNNoise through Werman’s plug
 
 ### Build and test on Windows x64
 
-Use PowerShell 7 and the .NET 10 SDK. The first build restores dependencies from NuGet.
+Use PowerShell 7 and a current Rust toolchain. The app lives in `rust/`; `src/` keeps the earlier C# version for reference.
 
 ```powershell
 pwsh -File Build.ps1
 pwsh -File tests/Windows.ps1 -Exe builds/publish/MicFilter.exe
-dotnet run --project tests/Dsp -c Release
+cargo test --manifest-path rust/Cargo.toml
 ```
 
 Keep the files in `builds/publish` together. Packaging also requires Python 3, the x64 .NET Framework compiler and Inno Setup 7 with `ISCC.exe` on your PATH. The first package build downloads and verifies the driver.

@@ -59,7 +59,7 @@ Vous préférez la molette ? Survolez le cadran ou la lame et faites défiler po
 
 ## Installer MicFilter
 
-**Windows 10 (1903 ou ultérieur) et Windows 11, en x64.** Un seul fichier permet l’installation hors ligne. Il contient MicFilter, .NET 10, le moteur audio et le pilote usbip-win2 0.9.8.1.
+**Windows 10 (1903 ou ultérieur) et Windows 11, en x64.** Un seul fichier permet l’installation hors ligne. Il contient MicFilter, le moteur audio et le pilote usbip-win2 0.9.8.1.
 
 > [!IMPORTANT]
 > La mise à jour a été testée avec le pilote déjà présent. La première installation sur un PC vierge reste à valider. L’installeur et son assistant d’élévation ne sont pas signés. Le pilote signé par Microsoft peut affecter les concentrateurs USB 3 et reste installé après la désinstallation de MicFilter. [Détails sur le pilote](docs/Controle-USB.md)
@@ -127,12 +127,12 @@ WASAPI alimente RNNoise via le module de Werman. Le micro virtuel transmet un fl
 
 ### Compiler et tester sous Windows x64
 
-Utilisez PowerShell 7 et le SDK .NET 10. La première compilation récupère les dépendances sur NuGet.
+Utilisez PowerShell 7 et une version récente de Rust. L’application est dans `rust/` ; `src/` conserve l’ancienne version C# comme référence.
 
 ```powershell
 pwsh -File Build.ps1
 pwsh -File tests/Windows.ps1 -Exe builds/publish/MicFilter.exe
-dotnet run --project tests/Dsp -c Release
+cargo test --manifest-path rust/Cargo.toml
 ```
 
 Conservez ensemble les fichiers de `builds/publish`. Pour créer l’installeur, ajoutez Python 3, le compilateur .NET Framework x64 et Inno Setup 7 avec `ISCC.exe` dans le PATH. La première création du paquet télécharge et vérifie le pilote.

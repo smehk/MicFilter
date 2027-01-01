@@ -1,20 +1,40 @@
 [package]
 name = "micfilter"
-version = "2.0.0-alpha.1"
+version = "2.0.0"
 edition = "2021"
 license = "MIT"
 publish = false
+
+[[bin]]
+name = "MicFilter"
+path = "src/main.rs"
+
+[build-dependencies]
+embed-resource = "3"
 
 [dependencies]
 libloading = "0.8"
 sha2 = "0.10"
 getrandom = "0.2"
 windows-core = "0.58"
+base64 = "0.22"
+rsa = "0.9"
 
 [dependencies.windows]
 version = "0.58"
 features = [
     "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_GdiPlus",
+    "Win32_Networking_WinHttp",
+    "Win32_System_LibraryLoader",
+    "Win32_UI_Accessibility",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
     "Win32_Devices_DeviceAndDriverInstallation",
     "Win32_Devices_FunctionDiscovery",
     "Win32_Media_Audio",
