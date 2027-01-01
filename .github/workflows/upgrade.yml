@@ -19,6 +19,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Une mise à jour suppose le pilote déjà présent : l'installateur n'en ajoute jamais en silencieux.
+      - name: Install the USB driver
+        shell: pwsh
+        run: |
+          ./tools/PrepareController.ps1 -Fetch
+          $p = Start-Process ./builds/Controller.exe -ArgumentList '--install' -PassThru -Wait
+          "Pilote : code $($p.ExitCode)"
+          if ($p.ExitCode -notin 0, 3010) { throw 'Pilote non installé' }
       - name: Upgrade
         shell: pwsh
         env:
